@@ -5,11 +5,10 @@ Dit doe je één keer. Daarna werk je alleen nog met de handleiding (HANDLEIDING
 ## 1. Sanity-project aanmaken (jij)
 
 1. Ga naar **sanity.io** en maak een gratis account (bijvoorbeeld met je Google-account).
-2. Maak een nieuw project: naam *Daily Dose Gallery*, dataset **production**, zichtbaarheid **public**.
+2. Maak een nieuw project: naam *Studio DSGNN*, dataset **production**, zichtbaarheid **public**.
 3. Noteer het **Project ID** (8 tekens, staat op sanity.io/manage bij het project).
 4. Ga in het project naar **API → CORS origins** en voeg toe, telkens met **Allow credentials** aan:
-   - `https://www.dailydosegallery.com`
-   - `https://dailydosegallery.netlify.app`
+   - `https://www.studiodsgnn.com`
 
 ## 2. Netlify koppelen (jij)
 

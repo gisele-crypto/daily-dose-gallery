@@ -12,6 +12,9 @@
 
 const API = "v2025-01-01";
 
+/** The only address of the website. Mollie sends buyers and payment updates here. */
+export const SITE = "https://www.studiodsgnn.com";
+
 export function env(name) {
   return globalThis.Netlify?.env.get(name) ?? process.env[name];
 }

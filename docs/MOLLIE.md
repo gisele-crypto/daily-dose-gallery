@@ -7,7 +7,7 @@ De bestelling staat in het CMS onder **Bestellingen**; Mollie stuurt je ook een 
 ## Eenmalig instellen
 
 1. **Mollie** (organisatie Rocking Roses): Instellingen → Websiteprofielen. Maak of controleer een profiel
-   voor `https://www.studiodsgnn.com` (zolang het domein nog niet over is: `https://www.dailydosegallery.com`).
+   voor `https://www.studiodsgnn.com`.
 2. Ga naar **Developers → API-sleutels** bij dat profiel en kopieer de **Test API-sleutel** (`test_…`).
    Na goedkeuring van Rocking Roses door Mollie gebruik je de **Live API-sleutel** (`live_…`).
 3. **Sanity**: sanity.io/manage → project → API → Tokens → *Add API token*, naam `Website shop`, rechten **Editor**.

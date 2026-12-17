@@ -14,7 +14,7 @@
   to = "/cms/index.html"
   status = 200
 
-# Old Daily Dose pages.
+# Old page address.
 [[redirects]]
   from = "/about/"
   to = "/studio/"

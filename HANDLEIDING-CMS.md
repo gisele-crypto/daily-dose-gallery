@@ -6,7 +6,7 @@ De teksten op de website zijn Engels. Typ teksten die op de site komen dus in he
 
 ## Inloggen
 
-1. Ga naar **/cms** op de website (nu www.dailydosegallery.com/cms, later www.studiodsgnn.com/cms).
+1. Ga naar **www.studiodsgnn.com/cms**.
 2. Log in met hetzelfde account waarmee je bij Sanity bent aangemeld.
 3. Links zie je: **Bestellingen**, Kunstwerken, Kunstenaars, Designproducten, Interieurprojecten, Studiodiensten, en daaronder Homepage, Studio, Contact, Privacyverklaring, Algemene voorwaarden en Studiogegevens.
 

@@ -76,7 +76,7 @@ export default async function handler(req, context) {
     list_id: listId,
     email,
     ip: context?.ip || req.headers.get("x-nf-client-connection-ip") || "0.0.0.0",
-    source_url: req.headers.get("referer") || "https://www.dailydosegallery.com/",
+    source_url: req.headers.get("referer") || "https://www.studiodsgnn.com/",
   });
   if (!doubleOptIn) {
     // Free account: no confirmation email, so the subscriber is active at once.

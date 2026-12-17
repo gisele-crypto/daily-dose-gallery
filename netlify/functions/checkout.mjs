@@ -12,7 +12,7 @@
  * On a problem the buyer goes back to the page with ?checkout=<reason>.
  */
 import { randomUUID } from "node:crypto";
-import { HOLD_MINUTES, mollie, money, sanityMutate, sanityQuery } from "../lib/shop.mjs";
+import { HOLD_MINUTES, SITE, mollie, money, sanityMutate, sanityQuery } from "../lib/shop.mjs";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ID = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}$/;
@@ -20,14 +20,12 @@ const TYPES = { artwork: "artwork", product: "product" };
 
 const text = (form, name, max) => String(form.get(name) ?? "").trim().slice(0, max);
 
-function back(req, path, reason) {
-  const origin = new URL(req.url).origin;
-  return Response.redirect(`${origin}${path}?checkout=${reason}#buy`, 303);
+function back(path, reason) {
+  return Response.redirect(`${SITE}${path}?checkout=${reason}#buy`, 303);
 }
 
 export default async function handler(req) {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
-  const origin = new URL(req.url).origin;
 
   let form;
   try {
@@ -45,11 +43,11 @@ export default async function handler(req) {
     `*[_id == $id && _type == $type][0]{ _id, title, price, shippingCost, status, stock, "slug": slug.current }`,
     { id, type },
   ).catch(() => undefined);
-  if (!item?.slug) return Response.redirect(`${origin}/`, 303);
+  if (!item?.slug) return Response.redirect(`${SITE}/`, 303);
   const page = kind === "artwork" ? `/art/${item.slug}/` : `/design/${item.slug}/`;
 
   // Bots fill the hidden field; pretend nothing happened.
-  if (text(form, "website", 200)) return Response.redirect(`${origin}${page}`, 303);
+  if (text(form, "website", 200)) return Response.redirect(`${SITE}${page}`, 303);
 
   const name = text(form, "name", 120);
   const email = text(form, "email", 200);
@@ -68,12 +66,12 @@ export default async function handler(req) {
     form.get("terms") !== "yes" ||
     (delivery === "delivery" && (!canDeliver || !street || !postalCode || !city))
   ) {
-    return back(req, page, "invalid");
+    return back(page, "invalid");
   }
 
   const price = typeof item.price === "number" ? item.price : 0;
   const inStock = kind === "artwork" ? item.status === "available" : (item.stock ?? 0) > 0;
-  if (price <= 0 || !inStock) return back(req, page, "unavailable");
+  if (price <= 0 || !inStock) return back(page, "unavailable");
 
   try {
     const since = new Date(Date.now() - HOLD_MINUTES * 60_000).toISOString();
@@ -82,7 +80,7 @@ export default async function handler(req) {
       { id, since },
     );
     const available = kind === "artwork" ? 1 : item.stock;
-    if (holds >= available) return back(req, page, "reserved");
+    if (holds >= available) return back(page, "reserved");
 
     const orderId = randomUUID();
     const amount = price + (delivery === "delivery" ? item.shippingCost : 0);
@@ -112,8 +110,8 @@ export default async function handler(req) {
       body: JSON.stringify({
         amount: { currency: "EUR", value: money(amount) },
         description: `${item.title} — Studio DSGNN`.slice(0, 255),
-        redirectUrl: `${origin}/order/?id=${orderId}`,
-        webhookUrl: `${origin}/api/mollie-webhook`,
+        redirectUrl: `${SITE}/order/?id=${orderId}`,
+        webhookUrl: `${SITE}/api/mollie-webhook`,
         locale: "en_US",
         metadata: { orderId },
       }),
@@ -123,7 +121,7 @@ export default async function handler(req) {
     return Response.redirect(payment._links.checkout.href, 303);
   } catch (error) {
     console.error("[checkout]", error.message);
-    return back(req, page, "error");
+    return back(page, "error");
   }
 }
 

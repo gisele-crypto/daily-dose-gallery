@@ -89,7 +89,7 @@ export const artwork = defineType({
       name: "status",
       title: "Status",
       description:
-        "Beschikbaar: 'Price on request' en ENQUIRE. Gereserveerd: 'Reserved'. Verkocht: 'Sold', het werk blijft zichtbaar maar komt achteraan in zijn groep.",
+        "Beschikbaar: te koop. Gereserveerd: 'Reserved'. Verkocht: 'Sold', het werk blijft zichtbaar maar komt achteraan. Na een betaling via de site wordt dit vanzelf Verkocht.",
       type: "string",
       initialValue: "available",
       options: {
@@ -97,6 +97,21 @@ export const artwork = defineType({
         list: Object.entries(statusLabels).map(([value, title]) => ({ title, value })),
       },
       validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "price",
+      title: "Prijs in euro (optioneel)",
+      description:
+        "Inclusief btw. Ingevuld en status Beschikbaar: de site toont de prijs en een knop om direct te kopen via Mollie. Leeg: 'Price on request' en een knop om te mailen.",
+      type: "number",
+      validation: (r) => r.min(1).precision(2),
+    }),
+    defineField({
+      name: "shippingCost",
+      title: "Bezorgkosten in euro (optioneel)",
+      description: "Leeg: alleen ophalen in de studio. Ingevuld: de klant kan ook kiezen voor bezorgen in Nederland, voor dit bedrag.",
+      type: "number",
+      validation: (r) => r.min(0).precision(2),
     }),
     defineField({
       name: "featuredOnHome",

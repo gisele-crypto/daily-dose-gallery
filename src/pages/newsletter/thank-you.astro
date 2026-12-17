@@ -1,28 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Notice from "../../components/Notice.astro";
 ---
 
-<Base
-  noindex
-  title="Thank you — Daily Dose Gallery"
-  description="Thank you for subscribing to the newsletter of Daily Dose Gallery in Blaricum, Het Gooi. You're on the list."
->
-  <section class="container intro">
-    <div class="split">
-      <p class="label">Newsletter</p>
-      <div>
-        <h1 class="statement">Thank you. You're on the list.</h1>
-        <a class="link back" href="/">Back to home</a>
-      </div>
-    </div>
-  </section>
+<Base noindex title="Thank you — Studio DSGNN" description="Thank you for subscribing to the Studio DSGNN newsletter. You're on the list.">
+  <Notice label="Newsletter" title="Thank you. You're on the list.">
+    <div class="buttons"><a class="btn" href="/">Back to home</a></div>
+  </Notice>
 </Base>
-
-<style>
-  .intro {
-    padding-top: 24px;
-  }
-  .back {
-    margin-top: 24px;
-  }
-</style>

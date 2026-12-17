@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import ArtCard from "../../components/ArtCard.astro";
+import { artistUrl, formatOf, getContent, sortedArtists, sortedWorks } from "../../lib/content";
+
+const content = await getContent();
+const works = sortedWorks(content.artworks);
+const tall = works.filter((w) => formatOf(w) === "tall");
+const wide = works.filter((w) => formatOf(w) !== "tall");
+const artists = sortedArtists(content);
+const first = works.find((w) => !w.placeholder);
+---
+
+<Base
+  title={`Art for sale — original paintings | ${content.studio.name}`}
+  description={`Original paintings for sale at ${content.studio.name} in ${content.studio.city}. Every work is one of a kind. ${content.studio.visits}`}
+  breadcrumbs={[{ name: "Art", path: "/art/" }]}
+  shareImage={first?.image}
+  shareAlt={first?.title}
+>
+  <section class="container page-top section-bottom">
+    <a class="back" href="/">← Home</a>
+    <h1 class="d h1">Art for sale</h1>
+    <p class="lead">Original works, each one of a kind. {content.studio.visits}</p>
+    {
+      artists.length > 0 && (
+        <p class="artists">
+          {artists.length === 1 ? "Artist: " : "Artists: "}
+          {artists.map((a, i) => (
+            <>
+              {i > 0 && ", "}
+              <a href={artistUrl(a)}>{a.name}</a>
+            </>
+          ))}
+        </p>
+      )
+    }
+
+    {tall.length > 0 && <div class="tall">{tall.map((work, i) => <ArtCard content={content} work={work} eager={i < 3} />)}</div>}
+    {wide.length > 0 && <div class="wide">{wide.map((work) => <ArtCard content={content} work={work} />)}</div>}
+  </section>
+</Base>
+
+<style>
+  .section-bottom {
+    padding-bottom: var(--section);
+  }
+  .lead {
+    margin-bottom: 12px;
+  }
+  .artists {
+    margin-bottom: 56px;
+  }
+  .tall {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 64px;
+    align-items: end;
+    margin-bottom: 80px;
+  }
+  .wide {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
+    gap: 64px 48px;
+    align-items: end;
+  }
+</style>

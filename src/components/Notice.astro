@@ -1,0 +1,28 @@
+---
+interface Props {
+  label: string;
+  title: string;
+}
+const { label, title } = Astro.props;
+---
+
+<section class="container page-top notice">
+  <p class="k">{label}</p>
+  <h1 class="d title" data-notice-title>{title}</h1>
+  <div class="lead body"><slot /></div>
+</section>
+
+<style>
+  .notice {
+    padding-bottom: var(--section);
+    min-height: 50vh;
+  }
+  .title {
+    font-size: clamp(30px, 4.4vw, 56px);
+    margin: 12px 0 20px;
+    max-width: 22ch;
+  }
+  .body :global(.buttons) {
+    margin-top: 28px;
+  }
+</style>

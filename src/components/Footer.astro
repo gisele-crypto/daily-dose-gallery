@@ -1,56 +1,237 @@
 ---
+/**
+ * Footer with the newsletter signup. The form posts to /api/subscribe
+ * (netlify/functions/subscribe.mjs, Laposta). With JavaScript the answer
+ * appears in place; without it the visitor lands on /newsletter/... pages.
+ */
 import type { Content } from "../lib/types";
 
 interface Props {
   content: Content;
 }
-const { gallery } = Astro.props.content;
+const { studio } = Astro.props.content;
 const year = new Date().getFullYear();
+const handle = studio.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
 ---
 
 <footer class="site-footer">
-  <div class="container">
-    <hr class="rule" />
-    <ul>
-      <li class="name">DAILY DOSE GALLERY</li>
-      {gallery.instagram && <li><a href={gallery.instagram} target="_blank" rel="me noopener noreferrer">Instagram<span class="visually-hidden"> (opens in a new tab)</span></a></li>}
-      <li><a href={`mailto:${gallery.email}`}>{gallery.email}</a></li>
-      <li><a href="/privacy/">Privacy</a></li>
-      <li>{gallery.street}, {gallery.city}</li>
-      <li>KvK {gallery.kvk}</li>
-      <li>BTW {gallery.btw}</li>
-      <li>© {year}</li>
-    </ul>
+  <div class="container grid">
+    <div class="brand">
+      <p class="d name">{studio.name}</p>
+      <p class="k sub">Art · Interior · Design</p>
+      <p class="address">
+        {studio.street}, {studio.postalCode} {studio.city}<br />
+        <a href={`mailto:${studio.email}`}>{studio.email}</a>
+      </p>
+    </div>
+
+    <div class="newsletter">
+      <form method="post" action="/api/subscribe" data-newsletter novalidate>
+        <label for="newsletter-email" class="nl-label">Newsletter: new work and studio news</label>
+        <div class="row">
+          <input
+            id="newsletter-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="Your email"
+            required
+            aria-describedby="newsletter-message"
+          />
+          <div class="hp" aria-hidden="true">
+            <label for="newsletter-website">Leave this field empty</label>
+            <input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button class="btn btn-white" type="submit">Subscribe</button>
+        </div>
+        <p class="consent">By subscribing you agree to receive our newsletter. Unsubscribe at any time. <a href="/privacy/">Privacy</a></p>
+      </form>
+      <p id="newsletter-message" class="message" role="status" aria-live="polite" data-newsletter-message></p>
+    </div>
+
+    <nav aria-label="Footer" class="links">
+      <a href="/art/">Art</a>
+      <a href="/interior/">Interior</a>
+      <a href="/design/">Design</a>
+      <a href="/studio/">Studio</a>
+      <a href="/contact/">Contact</a>
+      {
+        studio.instagram && (
+          <a href={studio.instagram} target="_blank" rel="me noopener noreferrer">
+            Instagram{handle ? ` @${handle}` : ""}
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        )
+      }
+      <a href="/terms/">Terms</a>
+      <a href="/privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="container legal">
+    <span>© {year} {studio.name}</span>
+    {studio.legalName && <span>A trade name of {studio.legalName}</span>}
+    <span>KvK {studio.kvk}</span>
+    <span>BTW {studio.btw}</span>
   </div>
 </footer>
 
+<script>
+  const messages = {
+    ok: "Thank you. You're on the list.",
+    confirm: "Thank you. Check your inbox to confirm.",
+    invalid: "Please enter a valid email address.",
+    unavailable: "Sorry, something went wrong. Please try again later.",
+  };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-newsletter]")) {
+    const message = form.parentElement?.querySelector<HTMLElement>("[data-newsletter-message]");
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    const input = form.querySelector<HTMLInputElement>("input[name=email]");
+    if (!message || !button || !input) continue;
+
+    const show = (text: string, error: boolean) => {
+      message.textContent = text;
+      input.setAttribute("aria-invalid", String(error));
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!input.checkValidity()) {
+        show(messages.invalid, true);
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        const data = await response.json().catch(() => ({ ok: false, reason: "unavailable" }));
+        if (data.ok) {
+          form.hidden = true;
+          show(data.confirm ? messages.confirm : messages.ok, false);
+          message.setAttribute("tabindex", "-1");
+          message.focus();
+        } else {
+          show(messages[data.reason as keyof typeof messages] ?? messages.unavailable, true);
+        }
+      } catch {
+        show(messages.unavailable, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
 <style>
   .site-footer {
-    margin-top: var(--section);
+    background: var(--text);
+    color: #fff;
+  }
+  .site-footer a {
+    color: #fff;
+  }
+  .site-footer a:hover {
+    color: #cfcfcf;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 40px;
+    padding-top: 64px;
     padding-bottom: 40px;
   }
-  ul {
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .name {
+    font-size: 28px;
+  }
+  .sub {
+    color: #cfcfcf;
+  }
+  .address {
+    margin-top: 10px;
+    color: #cfcfcf;
+  }
+  .nl-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  input[type="email"] {
+    flex: 1 1 180px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #fff;
+    border-radius: 0;
+    background: var(--text);
+    color: #fff;
+    font: inherit;
+  }
+  input[type="email"]::placeholder {
+    color: #aaa;
+    opacity: 1;
+  }
+  .consent {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #cfcfcf;
+  }
+  .consent a {
+    text-underline-offset: 3px;
+  }
+  form[hidden] {
+    display: none;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .message:empty {
+    display: none;
+  }
+  .message {
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  .message:focus {
+    outline: none;
+  }
+  .links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: none;
+  }
+  .legal {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 28px;
-    margin: 0;
-    padding: 28px 0 0;
-    list-style: none;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .name {
-    color: var(--text);
-    font-weight: 600;
-    letter-spacing: 0.16em;
-  }
-  a {
-    display: inline-block;
-    padding: 12px 0;
-    margin: -12px 0;
-    transition: color 0.15s;
-  }
-  a:hover {
-    color: var(--text);
+    padding-top: 20px;
+    padding-bottom: 32px;
+    border-top: 1px solid #333;
+    font-size: 14px;
+    color: #aaa;
   }
 </style>

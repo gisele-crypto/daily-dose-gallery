@@ -1,0 +1,48 @@
+---
+import Pic from "./Pic.astro";
+import { productPriceLabel, productUrl } from "../lib/content";
+import type { Product } from "../lib/types";
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const photo = product.photos[0];
+---
+
+<a class="product-card" href={productUrl(product)}>
+  {
+    photo && (
+      <Pic
+        image={photo.image}
+        alt={photo.alt}
+        focus={photo.focus}
+        ratio="1 / 1"
+        sizes="(min-width: 1320px) 300px, (min-width: 600px) 45vw, 92vw"
+        widths={[300, 600, 900]}
+      />
+    )
+  }
+  <span class="name">{product.title}</span>
+  {product.maker && <span class="muted maker">{product.maker}</span>}
+  <span class="muted">{productPriceLabel(product)}</span>
+</a>
+
+<style>
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .product-card :global(.pic) {
+    margin-bottom: 6px;
+  }
+  .name {
+    font-weight: 600;
+  }
+  .product-card:hover .name {
+    text-decoration: underline;
+  }
+</style>

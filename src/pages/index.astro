@@ -1,163 +1,269 @@
 ---
-import { Picture, getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import Newsletter from "../components/Newsletter.astro";
-import WorkImage from "../components/WorkImage.astro";
-import WorkCaption from "../components/WorkCaption.astro";
-import TallRow from "../components/TallRow.astro";
-import {
-  artistOf,
-  artistUrl,
-  findArtwork,
-  formatOf,
-  getContent,
-  groupWorks,
-  sizeLabel,
-} from "../lib/content";
-import { srcProps } from "../lib/image";
+import Pic from "../components/Pic.astro";
+import ArtCard from "../components/ArtCard.astro";
+import InteriorGrid from "../components/InteriorGrid.astro";
+import ProductCard from "../components/ProductCard.astro";
+import Services from "../components/Services.astro";
+import InstagramFeed from "../components/InstagramFeed.astro";
+import { findArtwork, getContent, mailto, sortedWorks } from "../lib/content";
 
 const content = await getContent();
-const hero = findArtwork(content, content.pages.hero.artworkSlug) ?? content.artworks[0];
-if (!hero) throw new Error("No artworks");
-const heroArtist = artistOf(content, hero);
-
-const featured = content.artworks.filter((w) => w.featuredOnHome);
-const tallUnits = groupWorks(featured.filter((w) => formatOf(w) === "tall"))[0]?.units ?? [];
-const large = featured.filter((w) => formatOf(w) !== "tall");
-
-// Wide 16:8 crop of the hero painting, centred on its hotspot when set.
-const heroSizes = "(min-width: 1440px) 1325px, 92vw";
-const heroWidths = [640, 960, 1280, 1600].filter((w) => w < hero.image.width);
-heroWidths.push(Math.min(1600, hero.image.width));
-const heroOpts = {
-  ...srcProps(hero.image),
-  width: Math.min(1600, hero.image.width),
-  height: Math.round(Math.min(1600, hero.image.width) / 2),
-  fit: "cover" as const,
-  position: hero.focus ?? "center",
-  widths: heroWidths,
-};
-const heroPreload = await getImage({ ...heroOpts, format: "avif" });
-const about = content.pages.about.sections[0];
+const { home, studio: studioPage, contact } = content.pages;
+const s = content.studio;
+const works = sortedWorks(content.artworks.filter((w) => w.featuredOnHome)).slice(0, 6);
+const advice = findArtwork(content, home.adviceArtworkSlug);
+const interior = content.interior.filter((p) => p.featuredOnHome).slice(0, 6);
+const products = (content.products.some((p) => p.featuredOnHome)
+  ? content.products.filter((p) => p.featuredOnHome)
+  : content.products
+).slice(0, 4);
+const route = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${s.street}, ${s.postalCode} ${s.city}`)}`;
 ---
 
 <Base
-  title="Daily Dose Gallery — Contemporary paintings in Blaricum, the Netherlands"
-  description="Daily Dose Gallery in Blaricum, Het Gooi: contemporary paintings by Julián Villafañe. View the work online or visit us on Tuesday and Thursday."
-  shareWork={hero}
-  preload={{ srcset: heroPreload.srcSet.attribute, sizes: heroSizes, type: "image/avif" }}
+  title={`${s.name} — Art, interior and design in ${s.city}`}
+  description={`${home.heroTitle} ${s.name} in ${s.city}: original art, interior styling and design pieces with a story and a soul.`.slice(0, 160)}
 >
-  <section class="container hero" aria-labelledby="featured-artist">
-    <a href={artistUrl(heroArtist)} class="hero-image" tabindex="-1" aria-hidden="true">
-      <Picture
-        {...heroOpts}
-        formats={["avif"]}
-        fallbackFormat="webp"
-        sizes={heroSizes}
-        alt=""
-        loading="eager"
-        fetchpriority="high"
-      />
-    </a>
-    <div class="split hero-text">
-      <p class="label">{content.pages.hero.label}</p>
-      <div>
-        <h1 class="statement" id="featured-artist">{heroArtist.name}</h1>
-        <p class="hero-meta muted">
-          {hero.title} · {hero.medium} · <span class="nowrap">{sizeLabel(hero)}</span>
-        </p>
-        <a class="link" href={artistUrl(heroArtist)}>View artist</a>
+  <section class="container hero">
+    <div class="hero-text">
+      <h1 class="d h1">{home.heroTitle}</h1>
+      <p class="lead">{home.heroText}</p>
+      <div class="buttons">
+        <a class="btn" href="/art/">View the art</a>
+        <a class="btn btn-outline" href="/studio/">Discover the studio</a>
       </div>
+    </div>
+    <Pic
+      image={home.heroPhoto.image}
+      alt={home.heroPhoto.alt}
+      focus={home.heroPhoto.focus}
+      ratio="5 / 4"
+      eager
+      sizes="(min-width: 1320px) 620px, (min-width: 1000px) 46vw, 92vw"
+      widths={[480, 720, 960, 1240]}
+    />
+  </section>
+
+  <section class="pillars" aria-label="What we do">
+    <div class="container pillar-grid">
+      {
+        home.pillars.map((p) => (
+          <div class="pillar">
+            <h2 class="d">{p.title}</h2>
+            <p>{p.text}</p>
+            {p.linkLabel && <a href={p.link}>{p.linkLabel} →</a>}
+          </div>
+        ))
+      }
     </div>
   </section>
 
-  <section class="container section" aria-labelledby="art-label">
-    <div class="split">
-      <h2 class="label" id="art-label">Art</h2>
-      <div>
-        {tallUnits.length > 0 && <TallRow content={content} units={tallUnits} />}
-        {tallUnits.length > 0 && large.length > 0 && <hr class="rule divider" />}
-        {
-          large.map((work) => (
-            <div class="large">
-              <WorkImage
-                work={work}
-                artistName={artistOf(content, work).name}
-                sizes="(min-width: 900px) 640px, 92vw"
-                widths={[480, 640, 960, 1280]}
-              />
-              <WorkCaption content={content} work={work} artist={artistOf(content, work)} />
-            </div>
-          ))
-        }
-        <a class="link all-works" href="/art/">All works</a>
-      </div>
+  <section class="container section art" aria-labelledby="art-title">
+    <div class="section-head">
+      <h2 class="d h2" id="art-title">Art for sale</h2>
+      <a class="more" href="/art/">All works →</a>
+    </div>
+    <div class="works">
+      {works.map((work) => <ArtCard content={content} work={work} />)}
     </div>
   </section>
 
   {
-    about && (
-      <section class="container section" aria-labelledby="about-label">
-        <div class="split">
-          <h2 class="label" id="about-label">About</h2>
-          <div>
-            <p class="statement">{about.statement}</p>
-            <div class="body about-text">
-              {about.paragraphs.map((p) => <p>{p}</p>)}
-            </div>
-            <a class="link" href="/about/">Read more<span class="visually-hidden"> about the gallery</span></a>
+    advice && (
+      <section class="container advice-wrap" aria-labelledby="advice-title">
+        <div class="advice duo">
+          <Pic
+            image={advice.image}
+            alt={`${advice.title}, painting in a room`}
+            focus={advice.focus}
+            ratio="4 / 3"
+            sizes="(min-width: 1000px) 560px, 88vw"
+            widths={[480, 720, 1000]}
+          />
+          <div class="stack">
+            <p class="k">{home.adviceLabel}</p>
+            <h2 class="d advice-title" id="advice-title">{home.adviceTitle}</h2>
+            <p class="muted-body">{home.adviceText}</p>
+            <a class="btn self-start" href={mailto(content, "Art advice")}>{home.adviceButton}</a>
           </div>
         </div>
       </section>
     )
   }
 
-  <Newsletter />
+  <section class="studio-band" aria-labelledby="studio-title">
+    <div class="container section">
+      <p class="k kicker">Studio</p>
+      <h2 class="d h2" id="studio-title">{studioPage.title}</h2>
+      <p class="lead intro">{studioPage.intro}</p>
+      <Services content={content} />
+    </div>
+  </section>
+
+  {
+    interior.length > 0 && (
+      <section class="container section" aria-labelledby="interior-title">
+        <div class="section-head">
+          <h2 class="d h2" id="interior-title">Interior</h2>
+          <a class="more" href="/interior/">All interior →</a>
+        </div>
+        <InteriorGrid projects={interior} />
+      </section>
+    )
+  }
+
+  {
+    products.length > 0 && (
+      <section class="design" aria-labelledby="design-title">
+        <div class="container section">
+          <div class="section-head">
+            <div>
+              <p class="k kicker">Design shop</p>
+              <h2 class="d h2" id="design-title">Pieces that finish a room</h2>
+            </div>
+            <a class="more" href="/design/">Shop all →</a>
+          </div>
+          <div class="products">
+            {products.map((p) => <ProductCard product={p} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container section duo" aria-labelledby="contact-title">
+    {
+      contact.photo && (
+        <Pic
+          image={contact.photo.image}
+          alt={contact.photo.alt}
+          focus={contact.photo.focus}
+          ratio="3 / 2"
+          sizes="(min-width: 1000px) 600px, 92vw"
+          widths={[480, 720, 1200]}
+        />
+      )
+    }
+    <div class="stack">
+      <p class="k">Contact</p>
+      <h2 class="d contact-title" id="contact-title">{contact.title}</h2>
+      <p class="muted-body">{contact.text}</p>
+      <p>
+        {s.street}, {s.postalCode} {s.city}<br />
+        {s.visits}<br />
+        <a href={`mailto:${s.email}`}>{s.email}</a>
+      </p>
+      <div class="buttons">
+        <a class="btn" href={`mailto:${s.email}`}>Send an email</a>
+        <a class="btn btn-outline" href={route} target="_blank" rel="noopener noreferrer">
+          Route<span class="visually-hidden"> (opens Google Maps in a new tab)</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <InstagramFeed studio={s} />
 </Base>
 
 <style>
   .hero {
-    padding-top: 8px;
-  }
-  .hero-image {
-    display: block;
-  }
-  .hero-image :global(img) {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 2 / 1;
-    object-fit: cover;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    gap: 56px;
+    align-items: center;
+    padding-top: 72px;
+    padding-bottom: 88px;
   }
   .hero-text {
-    padding-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
   }
-  .hero-meta {
-    margin: 12px 0 8px;
-    font-size: 15px;
+  .hero-text .lead {
+    max-width: 34rem;
   }
-  .nowrap {
-    white-space: nowrap;
+  .pillars {
+    background: var(--text);
+    color: #fff;
   }
-  .divider {
-    margin: 64px 0;
-  }
-  .large + .large {
-    margin-top: 64px;
-  }
-  .large {
+  .pillar-grid {
     display: grid;
-    gap: 0 32px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 40px;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pillar h2 {
+    font-size: 40px;
+  }
+  .pillar p {
+    color: #cfcfcf;
+    flex-grow: 1;
+  }
+  .pillar a {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pillar a:hover {
+    color: #cfcfcf;
+  }
+  .art {
+    padding-bottom: 56px;
+  }
+  .works {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 72px;
     align-items: end;
   }
-  @media (min-width: 768px) {
-    .large {
-      grid-template-columns: minmax(0, 640px) minmax(200px, 1fr);
-    }
+  .works > :global(.is-wide) {
+    width: min(100%, 420px);
   }
-  .all-works {
-    margin-top: 48px;
+  .advice-wrap {
+    padding-top: 40px;
+    padding-bottom: var(--section);
   }
-  .about-text {
-    margin: 32px 0 16px;
+  .advice {
+    background: var(--soft);
+    padding: clamp(24px, 4vw, 48px);
+    gap: 48px;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .self-start {
+    align-self: flex-start;
+  }
+  .advice-title {
+    font-size: clamp(30px, 3.4vw, 40px);
+  }
+  .contact-title {
+    font-size: clamp(30px, 3.6vw, 44px);
+  }
+  .muted-body {
+    color: var(--body);
+  }
+  .studio-band {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .intro {
+    margin: 16px 0 48px;
+  }
+  .design {
+    background: var(--soft);
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 24px;
   }
 </style>

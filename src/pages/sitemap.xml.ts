@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { artistUrl, getContent } from "../lib/content";
+import { artistUrl, artworkUrl, getContent, productUrl } from "../lib/content";
 import { absoluteUrl } from "../lib/seo";
 
 export const GET: APIRoute = async () => {
@@ -7,9 +7,14 @@ export const GET: APIRoute = async () => {
   const paths = [
     "/",
     "/art/",
+    ...content.artworks.map((w) => artworkUrl(w)),
     ...content.artists.map((a) => artistUrl(a)),
-    "/about/",
+    "/interior/",
+    "/design/",
+    ...content.products.map((p) => productUrl(p)),
+    "/studio/",
     "/contact/",
+    "/terms/",
     "/privacy/",
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>

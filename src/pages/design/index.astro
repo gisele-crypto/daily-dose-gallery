@@ -1,0 +1,53 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { getContent, mailto } from "../../lib/content";
+
+const content = await getContent();
+const products = content.products;
+const first = products[0]?.photos[0];
+---
+
+<Base
+  title={`Design shop — furniture, lighting and objects | ${content.studio.name}`}
+  description={`Design pieces with soul from ${content.studio.name}: unique furniture, lighting and objects that finish a room. Pick up in ${content.studio.city} or delivery in the Netherlands.`}
+  breadcrumbs={[{ name: "Design", path: "/design/" }]}
+  shareImage={first?.image}
+  shareAlt={first?.alt}
+>
+  <section class="container page-top bottom">
+    <a class="back" href="/">← Home</a>
+    <p class="k kicker">Design shop</p>
+    <h1 class="d h1 title">Pieces that finish a room</h1>
+    <p class="lead">Unique furniture, lighting and objects with soul. Special pieces that make you smile every time you see them.</p>
+    {
+      products.length > 0 ? (
+        <div class="products">{products.map((p) => <ProductCard product={p} />)}</div>
+      ) : (
+        <p class="empty">
+          New pieces are on their way. <a href={mailto(content, "Design pieces")}>Ask us what is coming</a>.
+        </p>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .bottom {
+    padding-bottom: var(--section);
+  }
+  .kicker {
+    margin-top: 24px;
+  }
+  .page-top .title {
+    margin-top: 0;
+  }
+  .lead {
+    margin-bottom: 56px;
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 40px 24px;
+  }
+</style>

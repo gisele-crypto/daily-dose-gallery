@@ -1,70 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+import Legal from "../components/Legal.astro";
 import { getContent } from "../lib/content";
 
 const content = await getContent();
-const html = content.pages.privacyHtml;
 ---
 
 <Base
-  title="Privacy statement | Daily Dose Gallery"
-  description="Privacy statement of Daily Dose Gallery in Blaricum, Het Gooi: how we handle your personal data when you email us or sign up for the newsletter."
+  title={`Privacy statement | ${content.studio.name}`}
+  description={`Privacy statement of ${content.studio.name}: how we handle your personal data when you email us, buy a piece or sign up for the newsletter.`}
   breadcrumbs={[{ name: "Privacy", path: "/privacy/" }]}
 >
-  <section class="container intro">
-    <div class="split">
-      <p class="label">Privacy</p>
-      <div>
-        <h1 class="statement">Privacy statement</h1>
-        {
-          html ? (
-            <div class="body text" set:html={html} />
-          ) : (
-            <p class="body text">
-              Our privacy statement will be published here shortly. For questions about your
-              personal data, email <a class="mail" href={`mailto:${content.gallery.email}`}>{content.gallery.email}</a>.
-            </p>
-          )
-        }
-      </div>
-    </div>
-  </section>
+  <Legal label="Privacy" title="Privacy statement" html={content.pages.privacyHtml} email={content.studio.email} />
 </Base>
-
-<style>
-  .intro {
-    padding-top: 24px;
-  }
-  .text {
-    margin-top: 32px;
-  }
-  .text :global(p + p),
-  .text :global(ul),
-  .text :global(ul + p) {
-    margin-top: 1em;
-  }
-  .text :global(h2) {
-    margin-top: 2em;
-    font-size: 19px;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .text :global(ul) {
-    margin-bottom: 0;
-    padding-left: 1.2em;
-  }
-  .text :global(li + li) {
-    margin-top: 0.4em;
-  }
-  .text :global(p:last-child) {
-    margin-top: 2em;
-    font-size: 15px;
-    color: var(--muted);
-  }
-  .mail,
-  .text :global(a) {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-  }
-</style>

@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import Pic from "../components/Pic.astro";
+import Services from "../components/Services.astro";
+import InteriorGrid from "../components/InteriorGrid.astro";
+import { getContent, mailto } from "../lib/content";
+
+const content = await getContent();
+const page = content.pages.studio;
+const photo = content.pages.home.heroPhoto;
+const projects = content.interior.filter((p) => p.featuredOnHome).slice(0, 3);
+---
+
+<Base
+  title={`Studio — interior and styling advice | ${content.studio.name}`}
+  description={`${page.intro} Styling for sale, styling for living and full transformations.`.slice(0, 160)}
+  breadcrumbs={[{ name: "Studio", path: "/studio/" }]}
+>
+  <section class="container page-top duo top">
+    <div>
+      <a class="back" href="/">← Home</a>
+      <p class="k kicker">Studio</p>
+      <h1 class="d h1 title">{page.title}</h1>
+      <p class="lead">{page.intro}</p>
+    </div>
+    <Pic image={photo.image} alt={photo.alt} focus={photo.focus} ratio="5 / 4" eager sizes="(min-width: 1000px) 600px, 92vw" widths={[480, 720, 1200]} />
+  </section>
+
+  <section class="container section" id="services" aria-labelledby="services-title">
+    <h2 class="visually-hidden" id="services-title">Services</h2>
+    <Services content={content} />
+    {page.note && <p class="muted note">{page.note}</p>}
+    <p class="custom">Something else in mind? <a href={mailto(content, "Studio")}>Tell us about your home</a>.</p>
+  </section>
+
+  {
+    projects.length > 0 && (
+      <section class="container bottom" aria-labelledby="work-title">
+        <div class="section-head">
+          <h2 class="d h2" id="work-title">Interior</h2>
+          <a class="more" href="/interior/">All interior →</a>
+        </div>
+        <InteriorGrid projects={projects} />
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .top {
+    padding-bottom: 24px;
+  }
+  .kicker {
+    margin-top: 24px;
+  }
+  .page-top .title {
+    margin-top: 0;
+  }
+  .note {
+    margin-top: 24px;
+    font-size: 15px;
+  }
+  .custom {
+    margin-top: 8px;
+  }
+  .bottom {
+    padding-bottom: var(--section);
+  }
+</style>

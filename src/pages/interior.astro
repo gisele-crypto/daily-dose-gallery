@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import InteriorGrid from "../components/InteriorGrid.astro";
+import { getContent } from "../lib/content";
+
+const content = await getContent();
+const first = content.interior[0];
+---
+
+<Base
+  title={`Interior — styling projects | ${content.studio.name}`}
+  description={`Interior projects by ${content.studio.name}: styled homes and rooms with an eye for art, calm and character. Interior design and styling advice in ${content.studio.city} and beyond.`}
+  breadcrumbs={[{ name: "Interior", path: "/interior/" }]}
+  shareImage={first?.photo.image}
+  shareAlt={first?.photo.alt}
+>
+  <section class="container page-top bottom">
+    <a class="back" href="/">← Home</a>
+    <h1 class="d h1">Interior</h1>
+    <p class="lead">Homes and rooms with a story. Every project starts with the people who live there.</p>
+    <div class="buttons">
+      <a class="btn" href="/studio/#services">Book the studio</a>
+    </div>
+    <InteriorGrid projects={content.interior} />
+  </section>
+</Base>
+
+<style>
+  .bottom {
+    padding-bottom: var(--section);
+  }
+  .buttons {
+    margin: 28px 0 56px;
+  }
+</style>

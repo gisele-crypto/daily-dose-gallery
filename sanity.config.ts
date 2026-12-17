@@ -6,9 +6,9 @@ import { schemaTypes, singletons } from "./studio/schemas";
 const singletonTypes = new Set(singletons.map((s) => s.type));
 
 export default defineConfig({
-  name: "daily-dose-gallery",
-  title: "Daily Dose Gallery",
-  basePath: "/studio",
+  name: "studio-dsgnn",
+  title: "Studio DSGNN",
+  basePath: "/cms",
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? "missing-project-id",
   dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
   plugins: [
@@ -19,8 +19,22 @@ export default defineConfig({
         S.list()
           .title("Inhoud")
           .items([
+            S.listItem()
+              .title("Bestellingen")
+              .id("orders")
+              .child(
+                S.documentList()
+                  .title("Bestellingen")
+                  .schemaType("order")
+                  .filter('_type == "order"')
+                  .defaultOrdering([{ field: "createdAt", direction: "desc" }]),
+              ),
+            S.divider(),
             S.documentTypeListItem("artwork").title("Kunstwerken"),
             S.documentTypeListItem("artist").title("Kunstenaars"),
+            S.documentTypeListItem("product").title("Designproducten"),
+            S.documentTypeListItem("interiorProject").title("Interieurprojecten"),
+            S.documentTypeListItem("studioService").title("Studiodiensten"),
             S.divider(),
             ...singletons.map((s) =>
               S.listItem()
@@ -33,13 +47,17 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
-    // Pages and settings exist once: no "new" button for them.
-    templates: (templates) => templates.filter((t) => !singletonTypes.has(t.schemaType)),
+    // Pages and settings exist once, orders come from the checkout:
+    // no "new" button for them.
+    templates: (templates) =>
+      templates.filter((t) => !singletonTypes.has(t.schemaType) && t.schemaType !== "order"),
   },
   document: {
     actions: (actions, { schemaType }) =>
       singletonTypes.has(schemaType)
         ? actions.filter((a) => !["duplicate", "delete", "unpublish"].includes(a.action ?? ""))
-        : actions,
+        : schemaType === "order"
+          ? actions.filter((a) => a.action !== "duplicate")
+          : actions,
   },
 });

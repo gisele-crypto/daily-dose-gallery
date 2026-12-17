@@ -1,74 +1,67 @@
-# Handleiding beheerscherm (CMS) — Daily Dose Gallery
+# Handleiding beheerscherm (CMS) — Studio DSGNN
 
-In het beheerscherm zet je zelf nieuwe schilderijen en kunstenaars op de site, markeer je werken als verkocht en pas je teksten aan. Je hoeft niets aan de code te doen.
+In het beheerscherm zet je zelf schilderijen, designproducten en interieurprojecten op de site, zet je ze te koop en pas je teksten aan. Je hoeft niets aan de code te doen.
 
 De teksten op de website zijn Engels. Typ teksten die op de site komen dus in het Engels; de knoppen en uitleg in het beheerscherm zijn Nederlands.
 
 ## Inloggen
 
-1. Ga naar **www.dailydosegallery.com/studio**.
-2. Log in met hetzelfde account waarmee je bij Sanity bent aangemeld (Google, GitHub of e-mail).
-3. Links zie je **Inhoud**: Kunstwerken, Kunstenaars, en daaronder Homepage, About, Contact, Privacyverklaring en Galeriegegevens.
+1. Ga naar **/cms** op de website (nu www.dailydosegallery.com/cms, later www.studiodsgnn.com/cms).
+2. Log in met hetzelfde account waarmee je bij Sanity bent aangemeld.
+3. Links zie je: **Bestellingen**, Kunstwerken, Kunstenaars, Designproducten, Interieurprojecten, Studiodiensten, en daaronder Homepage, Studio, Contact, Privacyverklaring, Algemene voorwaarden en Studiogegevens.
+
+Let op: **/studio** is nu de Studio-pagina van de website, het beheerscherm zit op **/cms**.
 
 ## Hoe lang duurt het voordat iets online staat?
 
-Na **Publish** (de groene knop rechtsonder) bouwt de website zichzelf opnieuw. Dat duurt meestal **2 tot 4 minuten**. Ververs daarna de pagina in je browser. Zie je het nog niet, wacht dan nog even en ververs opnieuw.
+Na **Publish** (de groene knop rechtsonder) bouwt de website zichzelf opnieuw. Dat duurt meestal **2 tot 4 minuten**. Ververs daarna de pagina. Zolang je niet op Publish klikt, is een wijziging een concept en ziet niemand haar.
 
-Zolang je niet op Publish klikt, is een wijziging een concept en ziet niemand haar.
+## Een schilderij toevoegen of te koop zetten
 
-## Een schilderij toevoegen
+1. **Kunstwerken** → **potlood-icoon** (nieuw).
+2. Vul in: **Titel**, **Webadres** (klik **Generate**), **Kunstenaar**, **Foto** (recht bijgesneden, minstens 2000 pixels), **Hoogte** en **Breedte** in cm, **Techniek**, **Status**.
+3. **Prijs in euro**: invullen = er komt een knop om direct online te kopen. Leeg = "Price on request" met een e-mailknop.
+4. **Bezorgkosten**: invullen = de koper kan ook laten bezorgen in Nederland (0 = gratis). Leeg = alleen ophalen in Blaricum.
+5. **Tonen op de homepage**: de homepage toont de werken met dit vinkje (nu Father Mother, School en Waiting).
+6. **Publish**.
 
-1. Klik links op **Kunstwerken** en dan bovenaan op het **potlood-icoon** (nieuw document).
-2. Vul in:
-   - **Titel**, bijvoorbeeld *Morning Light*.
-   - **Webadres**: klik op **Generate**; dit wordt automatisch gemaakt uit de titel.
-   - **Kunstenaar**: kies de kunstenaar uit de lijst.
-   - **Foto**: sleep de foto in het vak. Gebruik een rechte, bijgesneden foto van alleen het schilderij, minstens 2000 pixels aan de lange kant. De site maakt zelf alle kleinere formaten.
-   - **Hoogte (cm)** en **Breedte (cm)**: eerst de hoogte, dan de breedte, zoals op de site ("140 × 40 cm").
-   - **Vorm**: laat op **Automatisch** staan. De site bepaalt dan zelf of het werk vierkant, staand of liggend is en zet het in de juiste groep. Alleen als het anders moet, kies je zelf.
-   - **Techniek**: staat al op *Oil on canvas*; pas aan als het iets anders is.
-   - **Status**: Beschikbaar, Gereserveerd of Verkocht.
-   - **Tonen op de homepage**: aanzetten als het werk op de homepage moet staan.
-   - **Hoort bij (paar)**: alleen voor twee werken die altijd naast elkaar moeten staan (zoals Waiting en Family Games). Vul het bij **beide** werken in.
-   - **Volgorde binnen de groep**: een lager nummer staat eerder (links of bovenaan). De huidige werken hebben 1 tot en met 5; geef een nieuw werk bijvoorbeeld 6 om het achteraan te zetten.
-3. Klik op **Publish**.
+Na een online betaling wordt het werk **vanzelf Verkocht**. Verkoop je een werk buiten de site om, zet de Status dan zelf op Verkocht of Gereserveerd.
 
-Het werk verschijnt vanzelf op de pagina **Art** en op de pagina van de kunstenaar, in de juiste groep.
+## Een designproduct toevoegen
 
-## Een werk als verkocht markeren
+1. **Designproducten** → potlood-icoon.
+2. **Naam**, **Webadres** (Generate), eventueel **Ontwerper/merk**, **Foto's** (met korte Engelse beschrijving), **Beschrijving**, **Details** (bijv. afmetingen, materiaal).
+3. **Prijs**, **Aantal op voorraad** (hoeveel je er hebt) en eventueel **Bezorgkosten**.
+4. **Tonen op de homepage** (maximaal 4). **Publish**.
 
-1. Klik op **Kunstwerken** en kies het werk.
-2. Zet **Status** op **Verkocht** (of **Gereserveerd**).
-3. Klik op **Publish**.
+Na elke online verkoop gaat de voorraad één omlaag; bij 0 staat er "Sold".
 
-Op de site staat dan "Sold" met een stipje (of "Reserved"), zonder ENQUIRE-knop. Een verkocht werk blijft zichtbaar, maar schuift naar achteren in zijn groep.
+## Bestellingen
 
-## Een kunstenaar toevoegen
+Onder **Bestellingen** zie je elke online bestelling: wat, bedrag, ophalen of bezorgen, naam, e-mail, telefoon en adres. Je krijgt ook een melding van Mollie.
 
-1. Klik op **Kunstenaars** en dan op het **potlood-icoon**.
-2. Vul **Naam** in en klik bij **Webadres** op **Generate**.
-3. Voeg een **Portret** toe (vierkant werkt het best).
-4. Vul **Herkomst** in (Engels, één regel), zet eventueel **Autodidact** aan, en schrijf de **Biografie** (Engels).
-5. Voeg **Tentoonstellingen** toe met **+ Add item**.
-6. **Citaat** alleen invullen als je een echt citaat hebt.
-7. Klik op **Publish**.
+- **Open**: de koper is aan het betalen of heeft afgebroken.
+- **Betaald**: neem contact op met de koper over ophalen of bezorgen.
+- Zet de status op **Afgehandeld** als het stuk is opgehaald of bezorgd.
 
-De kunstenaar krijgt een eigen pagina. Voeg daarna schilderijen toe en kies deze kunstenaar bij **Kunstenaar**. In het menu gaat ARTIST naar de kunstenaar met het laagste nummer bij **Volgorde**. Zodra er meer kunstenaars zijn, kunnen we een overzichtspagina maken.
+## Interieurprojecten en studiodiensten
+
+- **Interieurprojecten**: naam (bijv. PARIS CHIC), foto en het vinkje **Tonen op de homepage** (maximaal 6). Alle projecten staan op de pagina Interior.
+- **Studiodiensten**: de drie stylingpakketten met tekst, prijs en knoptekst. **Zwart uitlichten** maakt het blok zwart.
 
 ## Teksten aanpassen
 
-- **About**: de grote zinnen en alinea's, de afbeelding en de slotregel. Het eerste blok staat ook kort op de homepage.
-- **Contact**: de foto's van de ruimte (met een korte Engelse beschrijving per foto), en het blok "By appointment".
-- **Homepage**: welk werk groot bovenaan staat. Het middelpunt van die uitsnede kies je bij de foto van dat werk: klik op de foto, dan op het **rondje (hotspot)** en sleep het naar het belangrijkste deel van het schilderij.
-- **Galeriegegevens**: adres, openingstijden, e-mail, KvK, btw en Instagram. Deze gegevens staan in de footer, op de contactpagina en in de informatie voor Google.
-- **Privacyverklaring**: de tekst van de privacypagina.
+- **Homepage**: kop, tekst en foto bovenaan, de drie blokken Art/Interior/Design en het blok "Which work fits your wall?".
+- **Studio** en **Contact**: kop, tekst en foto.
+- **Studiogegevens**: naam, bedrijfsnaam bij de KvK (Rocking Roses), adres, bezoekregel, e-mail, KvK, btw en Instagram.
+- **Privacyverklaring** en **Algemene voorwaarden**.
 
 Klik na elke wijziging op **Publish**.
 
 ## Iets terugdraaien
 
-Rechtsboven bij een document zit een **klokje (geschiedenis)**. Daar zie je eerdere versies en kun je er een terugzetten.
+Rechtsboven bij een document zit een **klokje (geschiedenis)**. Daar kun je een eerdere versie terugzetten.
 
 ## Hulp nodig?
 
-Werkt iets niet zoals verwacht, maak dan een schermafbeelding en vraag het in Claude Code.
+Maak een schermafbeelding en vraag het in Claude Code. Zie ook docs/MOLLIE.md voor het instellen van de betalingen.

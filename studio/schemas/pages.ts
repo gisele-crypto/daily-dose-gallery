@@ -1,174 +1,187 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { simpleText } from "./artist";
 
-const days = [
-  { title: "Maandag", value: "Monday" },
-  { title: "Dinsdag", value: "Tuesday" },
-  { title: "Woensdag", value: "Wednesday" },
-  { title: "Donderdag", value: "Thursday" },
-  { title: "Vrijdag", value: "Friday" },
-  { title: "Zaterdag", value: "Saturday" },
-  { title: "Zondag", value: "Sunday" },
-];
+/**
+ * Pages and settings that exist once. Every field is optional: what is left
+ * empty here falls back to the starting text in content/site.json.
+ */
 
-export const gallery = defineType({
-  name: "gallery",
-  title: "Galeriegegevens",
+const alt = defineField({
+  name: "alt",
+  title: "Beschrijving (Engels, voor blinden en Google)",
+  type: "string",
+  validation: (r) => r.required(),
+});
+
+const photo = (name: string, title: string, description?: string) =>
+  defineField({
+    name,
+    title,
+    description,
+    type: "image",
+    options: { hotspot: true },
+    fields: [alt],
+  });
+
+export const settings = defineType({
+  name: "settings",
+  title: "Studiogegevens",
   type: "document",
-  description: "Gebruikt in de footer, op de contactpagina en voor Google.",
+  description: "Gebruikt in de footer, bij Contact, in de bestellingen en voor Google.",
   fields: [
-    defineField({ name: "name", title: "Naam", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "email", title: "E-mailadres", type: "string", validation: (r) => r.required().email() }),
-    defineField({ name: "street", title: "Straat en huisnummer", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "postalCode", title: "Postcode", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "city", title: "Plaats", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "name", title: "Naam", type: "string", initialValue: "Studio DSGNN" }),
+    defineField({ name: "email", title: "E-mailadres", type: "string", validation: (r) => r.email() }),
+    defineField({ name: "street", title: "Straat en huisnummer", type: "string" }),
+    defineField({ name: "postalCode", title: "Postcode", type: "string" }),
+    defineField({ name: "city", title: "Plaats", type: "string" }),
     defineField({ name: "country", title: "Land (Engels)", type: "string", initialValue: "The Netherlands" }),
     defineField({
-      name: "openingHours",
-      title: "Openingstijden (tekst op de site, Engels)",
+      name: "visits",
+      title: "Bezoek (Engels)",
+      description: "Bijvoorbeeld: The art can be viewed by appointment.",
       type: "string",
-      validation: (r) => r.required(),
     }),
     defineField({
-      name: "openingDays",
-      title: "Open op (voor Google)",
-      type: "array",
-      of: [{ type: "string" }],
-      options: { list: days, layout: "grid" },
+      name: "legalName",
+      title: "Bedrijfsnaam bij de KvK",
+      description: "Studio DSGNN is een handelsnaam van dit bedrijf. Staat in de footer en de voorwaarden.",
+      type: "string",
     }),
-    defineField({ name: "opens", title: "Open vanaf (bijv. 10:00)", type: "string" }),
-    defineField({ name: "closes", title: "Open tot (bijv. 16:00)", type: "string" }),
     defineField({ name: "kvk", title: "KvK-nummer", type: "string" }),
     defineField({ name: "btw", title: "Btw-nummer", type: "string" }),
     defineField({
       name: "instagram",
       title: "Instagram (volledige link)",
-      description: "Bijvoorbeeld https://www.instagram.com/dailydose.gallery/ — leeg laten verbergt de link.",
+      description: "Bijvoorbeeld https://www.instagram.com/studio_dsgnn/ — leeg laten verbergt de link.",
       type: "url",
     }),
   ],
-  preview: { prepare: () => ({ title: "Galeriegegevens" }) },
+  preview: { prepare: () => ({ title: "Studiogegevens" }) },
 });
 
-export const home = defineType({
-  name: "home",
+export const homePage = defineType({
+  name: "homePage",
   title: "Homepage",
   type: "document",
+  groups: [
+    { name: "top", title: "Bovenaan", default: true },
+    { name: "pillars", title: "Art · Interior · Design" },
+    { name: "advice", title: "Art advice" },
+  ],
   fields: [
+    defineField({ name: "heroTitle", title: "Grote kop", type: "string", group: "top" }),
+    defineField({ name: "heroText", title: "Tekst onder de kop", type: "text", rows: 4, group: "top" }),
+    { ...photo("heroImage", "Foto naast de kop", "Liefst minstens 2000 px breed."), group: "top" },
     defineField({
-      name: "heroArtwork",
-      title: "Grote afbeelding bovenaan",
-      description:
-        "Het werk dat breed bovenaan staat. Het middelpunt van de uitsnede stel je in bij de foto van dat werk (het rondje, 'hotspot').",
+      name: "pillars",
+      title: "De drie blokken in de zwarte band",
+      type: "array",
+      group: "pillars",
+      validation: (r) => r.max(3),
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "pillar",
+          fields: [
+            defineField({ name: "title", title: "Kop", type: "string" }),
+            defineField({ name: "text", title: "Tekst", type: "text", rows: 3 }),
+            defineField({ name: "linkLabel", title: "Linktekst", type: "string" }),
+            defineField({
+              name: "link",
+              title: "Gaat naar",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Art", value: "/art/" },
+                  { title: "Interior", value: "/interior/" },
+                  { title: "Design", value: "/design/" },
+                  { title: "Studio", value: "/studio/" },
+                  { title: "Contact", value: "/contact/" },
+                ],
+              },
+            }),
+          ],
+          preview: { select: { title: "title", subtitle: "linkLabel" } },
+        }),
+      ],
+    }),
+    defineField({ name: "adviceLabel", title: "Klein label", type: "string", group: "advice" }),
+    defineField({ name: "adviceTitle", title: "Kop", type: "string", group: "advice" }),
+    defineField({ name: "adviceText", title: "Tekst", type: "text", rows: 4, group: "advice" }),
+    defineField({ name: "adviceButton", title: "Tekst op de knop", type: "string", group: "advice" }),
+    defineField({
+      name: "adviceArtwork",
+      title: "Kunstwerk ernaast",
       type: "reference",
       to: [{ type: "artwork" }],
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "heroLabel",
-      title: "Label boven de naam",
-      type: "string",
-      initialValue: "Featured artist",
+      group: "advice",
     }),
   ],
   preview: { prepare: () => ({ title: "Homepage" }) },
 });
 
-export const about = defineType({
-  name: "about",
-  title: "About",
+export const studioPage = defineType({
+  name: "studioPage",
+  title: "Studio",
   type: "document",
+  description: "De diensten zelf staan onder 'Studiodiensten'.",
   fields: [
+    defineField({ name: "title", title: "Kop", type: "string" }),
+    defineField({ name: "intro", title: "Tekst onder de kop", type: "text", rows: 4 }),
     defineField({
-      name: "sections",
-      title: "Blokken",
-      description: "Het eerste blok staat ook (ingekort) op de homepage. De afbeelding komt na het eerste blok.",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "section",
-          fields: [
-            defineField({ name: "statement", title: "Grote zin", type: "string" }),
-            defineField({
-              name: "paragraphs",
-              title: "Alinea's",
-              type: "array",
-              of: [{ type: "text", rows: 3 }],
-            }),
-          ],
-          preview: { select: { title: "statement" } },
-        }),
-      ],
+      name: "note",
+      title: "Kleine regel onder de diensten (optioneel)",
+      description: "Bijvoorbeeld: Prices include VAT. New furniture, art and design pieces are not included.",
+      type: "string",
     }),
-    defineField({
-      name: "image",
-      title: "Afbeelding",
-      description: "Een werk uit de collectie, met bijschrift.",
-      type: "reference",
-      to: [{ type: "artwork" }],
-    }),
-    defineField({ name: "closing", title: "Slotregel", type: "string", initialValue: "Take it daily." }),
   ],
-  preview: { prepare: () => ({ title: "About" }) },
+  preview: { prepare: () => ({ title: "Studio" }) },
 });
 
-export const contact = defineType({
-  name: "contact",
+export const contactPage = defineType({
+  name: "contactPage",
   title: "Contact",
   type: "document",
+  description: "Adres en e-mail staan bij 'Studiogegevens'.",
   fields: [
-    defineField({
-      name: "spacePhotos",
-      title: "Foto's van de ruimte",
-      description: "Twee foto's naast elkaar, liefst minstens 1600 px breed.",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "image",
-          options: { hotspot: true },
-          fields: [
-            defineField({
-              name: "alt",
-              title: "Beschrijving (Engels, voor blinden en Google)",
-              type: "string",
-              validation: (r) => r.required(),
-            }),
-            defineField({ name: "caption", title: "Bijschrift (bijv. Ground floor)", type: "string" }),
-          ],
-        }),
-      ],
-    }),
-    defineField({ name: "appointmentLabel", title: "Label", type: "string", initialValue: "By appointment" }),
-    defineField({ name: "appointmentStatement", title: "Grote zin", type: "string" }),
-    defineField({ name: "appointmentText", title: "Tekst", type: "text", rows: 4 }),
-    defineField({ name: "buttonLabel", title: "Tekst op de knop", type: "string", initialValue: "Send an email" }),
+    defineField({ name: "title", title: "Kop", type: "string" }),
+    defineField({ name: "text", title: "Tekst", type: "text", rows: 4 }),
+    photo("image", "Foto"),
   ],
   preview: { prepare: () => ({ title: "Contact" }) },
 });
 
-export const privacy = defineType({
-  name: "privacy",
+const legalText = (title: string) =>
+  defineField({
+    name: "body",
+    title,
+    description: "Zolang dit leeg is, staat de begintekst op de site.",
+    type: "array",
+    of: [
+      defineArrayMember({
+        type: "block",
+        styles: [
+          { title: "Gewoon", value: "normal" },
+          { title: "Kopje", value: "h2" },
+        ],
+        lists: [{ title: "Opsomming", value: "bullet" }],
+        marks: simpleText[0]?.marks,
+      }),
+    ],
+  });
+
+export const privacyPage = defineType({
+  name: "privacyPage",
   title: "Privacyverklaring",
   type: "document",
-  fields: [
-    defineField({
-      name: "body",
-      title: "Tekst (Engels)",
-      description: "Zolang dit leeg is, staat er een korte tijdelijke tekst op de site.",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "block",
-          styles: [
-            { title: "Gewoon", value: "normal" },
-            { title: "Kopje", value: "h2" },
-          ],
-          lists: [{ title: "Opsomming", value: "bullet" }],
-          marks: simpleText[0]?.marks,
-        }),
-      ],
-    }),
-  ],
+  fields: [legalText("Tekst (Engels)")],
   preview: { prepare: () => ({ title: "Privacyverklaring" }) },
+});
+
+export const termsPage = defineType({
+  name: "termsPage",
+  title: "Algemene voorwaarden",
+  type: "document",
+  fields: [legalText("Tekst (Engels)")],
+  preview: { prepare: () => ({ title: "Algemene voorwaarden" }) },
 });

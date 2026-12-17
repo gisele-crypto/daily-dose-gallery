@@ -1,22 +1,13 @@
 ---
 import { Image } from "astro:assets";
-import logo from "../../images/brand/logo-stacked-black-trimmed.png";
-import { artistUrl, sortedArtists } from "../lib/content";
-import type { Content } from "../lib/types";
+import logo from "../../images/brand/studio-dsgnn-logo.png";
 
-interface Props {
-  content: Content;
-}
-
-const artists = sortedArtists(Astro.props.content);
-// With one artist, ARTIST goes straight to their page. With more artists it
-// goes to the first one for now; an /artists/ overview can be added later.
-const first = artists[0];
 const items = [
-  { label: "Art", href: "/art/", match: "/art/" },
-  ...(first ? [{ label: "Artist", href: artistUrl(first), match: "/artist/" }] : []),
-  { label: "About", href: "/about/", match: "/about/" },
-  { label: "Contact", href: "/contact/", match: "/contact/" },
+  { label: "Art", href: "/art/", match: ["/art/", "/artist/"] },
+  { label: "Interior", href: "/interior/", match: ["/interior/"] },
+  { label: "Design", href: "/design/", match: ["/design/"] },
+  { label: "Studio", href: "/studio/", match: ["/studio/"] },
+  { label: "Contact", href: "/contact/", match: ["/contact/"] },
 ];
 const path = Astro.url.pathname;
 ---
@@ -26,8 +17,8 @@ const path = Astro.url.pathname;
     <a class="logo" href="/">
       <Image
         src={logo}
-        alt="Daily Dose Gallery"
-        height={48}
+        alt="Studio DSGNN — Art · Interior · Design"
+        height={46}
         densities={[1, 2, 3]}
         format="png"
         loading="eager"
@@ -39,12 +30,17 @@ const path = Astro.url.pathname;
         {
           items.map((item) => (
             <li>
-              <a href={item.href} aria-current={path.startsWith(item.match) ? "page" : undefined}>
+              <a
+                class="k"
+                href={item.href}
+                aria-current={item.match.some((m) => path.startsWith(m)) ? "page" : undefined}
+              >
                 {item.label}
               </a>
             </li>
           ))
         }
+        <li><a class="btn book" href="/studio/#services">Book the studio</a></li>
       </ul>
     </nav>
   </div>
@@ -52,60 +48,58 @@ const path = Astro.url.pathname;
 
 <style>
   .site-header {
-    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
   }
   .inner {
     display: flex;
     flex-wrap: wrap;
+    gap: 16px 40px;
     align-items: center;
     justify-content: space-between;
-    gap: 16px 32px;
+    padding-top: 18px;
+    padding-bottom: 18px;
   }
   .logo {
     display: block;
   }
   .logo :global(img) {
     display: block;
-    height: 40px;
+    height: 46px;
     width: auto;
-  }
-  @media (max-width: 520px) {
-    .logo :global(img) {
-      height: 34px;
-    }
   }
   ul {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px 28px;
+    align-items: center;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  nav a {
+  .k {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    text-underline-offset: 6px;
-    transition: color 0.15s;
+    text-decoration: none;
   }
-  nav a:hover {
-    color: var(--muted);
-  }
-  nav a[aria-current="page"] {
+  .k[aria-current="page"] {
     text-decoration: underline;
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
-  @media (max-width: 520px) {
-    .inner {
-      flex-direction: column;
-      align-items: flex-start;
+  .book {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    .logo :global(img) {
+      height: 38px;
     }
     ul {
-      gap: 4px 22px;
+      gap: 0 18px;
+    }
+    .book {
+      margin-top: 6px;
     }
   }
 </style>

@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import Legal from "../components/Legal.astro";
+import { getContent } from "../lib/content";
+
+const content = await getContent();
+---
+
+<Base
+  title={`Terms and conditions | ${content.studio.name}`}
+  description={`Terms and conditions of ${content.studio.name} for buying art and design pieces online: prices, payment, delivery, pick-up and returns.`}
+  breadcrumbs={[{ name: "Terms", path: "/terms/" }]}
+>
+  <Legal label="Terms" title="Terms and conditions" html={content.pages.termsHtml} email={content.studio.email} />
+</Base>

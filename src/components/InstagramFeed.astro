@@ -1,0 +1,85 @@
+---
+import { getImage } from "astro:assets";
+import { latestPosts } from "../lib/instagram";
+import type { Studio } from "../lib/types";
+
+interface Props {
+  studio: Studio;
+}
+const { studio } = Astro.props;
+const handle = studio.instagram?.match(/instagram\.com\/([^/?#]+)/)?.[1];
+const posts = studio.instagram ? await latestPosts(6) : [];
+// Instagram image links expire, so the photos are copied into the site at build time.
+const tiles = (
+  await Promise.all(
+    posts.map(async (p) => {
+      try {
+        const img = await getImage({ src: p.image, inferSize: true, width: 400, height: 400, fit: "cover", format: "webp" });
+        return { ...p, src: img.src };
+      } catch {
+        return undefined;
+      }
+    }),
+  )
+).filter((t) => t !== undefined);
+---
+
+{
+  tiles.length > 0 && (
+    <section class="container insta" aria-labelledby="insta-label">
+      <div class="section-head">
+        <h2 class="k" id="insta-label">Instagram{handle ? ` · @${handle}` : ""}</h2>
+        <a class="more" href={studio.instagram} target="_blank" rel="noopener noreferrer">
+          Follow us →<span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </div>
+      <ul>
+        {tiles.map((t) => (
+          <li>
+            <a href={t.url} target="_blank" rel="noopener noreferrer">
+              <img src={t.src} alt={t.alt} width="400" height="400" loading="lazy" decoding="async" />
+              <span class="visually-hidden"> (opens Instagram in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .insta {
+    padding-bottom: var(--section);
+  }
+  .insta .section-head {
+    margin-bottom: 24px;
+  }
+  h2.k {
+    font-size: 14px;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 800px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  a {
+    display: block;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: opacity 0.15s;
+  }
+  a:hover img {
+    opacity: 0.85;
+  }
+</style>

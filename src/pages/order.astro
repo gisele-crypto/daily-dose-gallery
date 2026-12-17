@@ -1,0 +1,72 @@
+---
+/**
+ * Mollie sends the buyer back here after paying: /order/?id=<order id>.
+ * The page asks /api/order-status for the result (the webhook may arrive a
+ * few seconds later, so it asks again a few times while the payment is open).
+ */
+import Base from "../layouts/Base.astro";
+import Notice from "../components/Notice.astro";
+import { getContent } from "../lib/content";
+
+const { studio } = await getContent();
+---
+
+<Base noindex title={`Your order — ${studio.name}`} description={`The status of your order at ${studio.name}.`}>
+  <Notice label="Your order" title="One moment, we are checking your payment…">
+    <div data-order data-email={studio.email}>
+      <p data-order-text>This takes only a few seconds.</p>
+      <div class="buttons" data-order-buttons hidden>
+        <a class="btn" href="/">Back to home</a>
+        <a class="btn btn-outline" href={`mailto:${studio.email}`}>Send an email</a>
+      </div>
+    </div>
+  </Notice>
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-order]");
+  const title = document.querySelector<HTMLElement>("[data-notice-title]");
+  const text = document.querySelector<HTMLElement>("[data-order-text]");
+  const buttons = document.querySelector<HTMLElement>("[data-order-buttons]");
+  const email = box?.dataset.email ?? "";
+  const id = new URLSearchParams(location.search).get("id") ?? "";
+
+  const messages: Record<string, [string, string]> = {
+    paid: [
+      "Thank you! Your payment was received.",
+      "You will receive a confirmation from Mollie by email. We will contact you within one working day about pick-up or delivery.",
+    ],
+    open: [
+      "Your payment is still being processed.",
+      "This can take a little while with some payment methods. You will receive an email once it is complete.",
+    ],
+    canceled: ["Your payment was cancelled.", "Nothing has been charged. The piece is still available, so you can try again."],
+    expired: ["Your payment has expired.", "Nothing has been charged. The piece is still available, so you can try again."],
+    failed: ["Your payment did not go through.", "Nothing has been charged. Please try again or choose another payment method."],
+    unknown: ["We could not find this order.", `Something went wrong? Email us at ${email} and we will help you.`],
+  };
+
+  const show = (status: string) => {
+    const [t, p] = messages[status] ?? messages.unknown!;
+    if (title) title.textContent = t;
+    if (text) text.textContent = p;
+    if (buttons) buttons.hidden = false;
+  };
+
+  async function check(attempt: number) {
+    if (!/^[a-z0-9-]{10,64}$/i.test(id)) return show("unknown");
+    try {
+      const res = await fetch(`/api/order-status?id=${encodeURIComponent(id)}`, { headers: { Accept: "application/json" } });
+      const data = res.ok ? await res.json() : { status: "unknown" };
+      const status = data.status === "done" ? "paid" : data.status;
+      if (status === "open" && attempt < 6) {
+        setTimeout(() => check(attempt + 1), 2000);
+        return;
+      }
+      show(status);
+    } catch {
+      show("unknown");
+    }
+  }
+  check(0);
+</script>

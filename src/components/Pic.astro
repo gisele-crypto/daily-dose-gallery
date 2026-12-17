@@ -1,0 +1,55 @@
+---
+/**
+ * Responsive photo (AVIF with WebP fallback). Never upscales: sizes wider
+ * than the original are replaced by the original width. With `ratio` the
+ * photo is cropped by CSS (object-fit) to that aspect ratio, using the
+ * Sanity hotspot as focus point.
+ */
+import { Picture } from "astro:assets";
+import { srcProps } from "../lib/image";
+import type { Img } from "../lib/types";
+
+interface Props {
+  image: Img;
+  alt: string;
+  sizes: string;
+  widths: number[];
+  ratio?: string | undefined;
+  focus?: string | undefined;
+  eager?: boolean;
+  class?: string;
+}
+
+const { image, alt, sizes, widths, ratio, focus, eager = false } = Astro.props;
+const usable = widths.filter((w) => w < image.width);
+const finalWidths = widths.some((w) => w >= image.width) ? [...usable, image.width] : usable;
+const style = [ratio ? `aspect-ratio:${ratio};object-fit:cover` : "", focus ? `object-position:${focus}` : ""]
+  .filter(Boolean)
+  .join(";");
+---
+
+<Picture
+  {...srcProps(image)}
+  alt={alt}
+  formats={["avif"]}
+  fallbackFormat="webp"
+  widths={finalWidths}
+  sizes={sizes}
+  loading={eager ? "eager" : "lazy"}
+  fetchpriority={eager ? "high" : undefined}
+  decoding="async"
+  class={Astro.props.class}
+  style={style || undefined}
+  pictureAttributes={{ class: "pic" }}
+/>
+
+<style>
+  :global(.pic),
+  :global(.pic img) {
+    display: block;
+    width: 100%;
+  }
+  :global(.pic img) {
+    height: auto;
+  }
+</style>

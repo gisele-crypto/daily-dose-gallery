@@ -1,0 +1,73 @@
+---
+/**
+ * One painting with its caption: title, artist, medium and size, price.
+ * Tall narrow works are shown small (as in the design); square and
+ * landscape works take the full column width.
+ */
+import Pic from "./Pic.astro";
+import { artistOf, artworkUrl, formatOf, priceLabel, sizeLabel } from "../lib/content";
+import type { Artwork, Content } from "../lib/types";
+
+interface Props {
+  content: Content;
+  work: Artwork;
+  eager?: boolean;
+}
+
+const { content, work, eager = false } = Astro.props;
+const artist = artistOf(content, work);
+const tall = formatOf(work) === "tall";
+const alt = work.placeholder
+  ? `Photo of ${work.title} by ${artist.name} to follow`
+  : `${work.title} by ${artist.name}, ${work.medium.toLowerCase()}, ${sizeLabel(work)}`;
+---
+
+<figure class:list={["art-card", tall ? "is-tall" : "is-wide", { "is-sold": work.status === "sold" }]}>
+  <a href={artworkUrl(work)} class="media" aria-label={`${work.title}, ${artist.name}`}>
+    <Pic
+      image={work.image}
+      alt={alt}
+      focus={work.focus}
+      eager={eager}
+      sizes={tall ? "150px" : "(min-width: 1100px) 600px, 92vw"}
+      widths={tall ? [150, 300, 450] : [400, 600, 900, 1200]}
+    />
+  </a>
+  <figcaption>
+    <a class="title" href={artworkUrl(work)}>{work.title}</a><br />
+    {artist.name}<br />
+    {work.medium}, <span class="nowrap">{sizeLabel(work)}</span><br />
+    <span class="price">{priceLabel(work)}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .art-card {
+    margin: 0;
+  }
+  .is-tall {
+    width: 200px;
+  }
+  .is-tall .media {
+    display: block;
+    width: 150px;
+  }
+  .media {
+    display: block;
+  }
+  figcaption {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .title {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .price {
+    color: var(--muted);
+  }
+  .is-sold .price {
+    color: var(--text);
+    font-weight: 600;
+  }
+</style>

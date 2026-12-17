@@ -1,0 +1,139 @@
+---
+import Base from "../../layouts/Base.astro";
+import Pic from "../../components/Pic.astro";
+import BuyBox from "../../components/BuyBox.astro";
+import ArtCard from "../../components/ArtCard.astro";
+import {
+  artistOf,
+  artistUrl,
+  artworkUrl,
+  buyable,
+  enquiryHref,
+  getContent,
+  priceLabel,
+  sizeLabel,
+  sortedWorks,
+} from "../../lib/content";
+import { artworkJsonLd } from "../../lib/seo";
+import type { Artwork } from "../../lib/types";
+
+export async function getStaticPaths() {
+  const content = await getContent();
+  return content.artworks.map((work) => ({ params: { slug: work.slug }, props: { work } }));
+}
+
+interface Props {
+  work: Artwork;
+}
+
+const { work } = Astro.props;
+const content = await getContent();
+const artist = artistOf(content, work);
+const canBuy = buyable(work);
+const more = sortedWorks(content.artworks.filter((w) => w.slug !== work.slug && w.status !== "sold")).slice(0, 3);
+const alt = `${work.title} by ${artist.name}, ${work.medium.toLowerCase()}, ${sizeLabel(work)}`;
+const ratio = work.image.width / work.image.height;
+---
+
+<Base
+  title={`${work.title} by ${artist.name} — ${priceLabel(work)} | ${content.studio.name}`}
+  description={`${work.title}, an original painting by ${artist.name}. ${work.medium}, ${sizeLabel(work)}. ${priceLabel(work)}. ${content.studio.visits}`}
+  breadcrumbs={[
+    { name: "Art", path: "/art/" },
+    { name: work.title, path: artworkUrl(work) },
+  ]}
+  jsonLd={[await artworkJsonLd(content, work)]}
+  shareImage={work.placeholder ? undefined : work.image}
+  shareAlt={alt}
+>
+  <section class="container page-top detail">
+    <a class="back" href="/art/">← All works</a>
+    <div class="grid">
+      <div class:list={["media", { narrow: ratio < 0.6 }]}>
+        <Pic
+          image={work.image}
+          alt={work.placeholder ? `Photo of ${work.title} to follow` : alt}
+          eager
+          sizes="(min-width: 1000px) 600px, 92vw"
+          widths={[400, 600, 900, 1200]}
+        />
+      </div>
+      <div class="info">
+        <h1 class="d title">{work.title}</h1>
+        <p class="meta">
+          <a href={artistUrl(artist)}>{artist.name}</a><br />
+          {work.medium}, <span class="nowrap">{sizeLabel(work)}</span>
+          {work.year && <><br />{work.year}</>}
+        </p>
+        <p class="price">{priceLabel(work)}</p>
+
+        {
+          canBuy && work.price ? (
+            <BuyBox kind="artwork" id={work.id} title={work.title} price={work.price} shippingCost={work.shippingCost} />
+          ) : (
+            <div class="buttons">
+              {work.status !== "sold" && <a class="btn" href={enquiryHref(content, work)}>Ask about this work</a>}
+              <a class="btn btn-outline" href="/contact/">Visit by appointment</a>
+            </div>
+          )
+        }
+        {canBuy && <p class="ask">Questions first? <a href={enquiryHref(content, work)}>Send us an email</a>.</p>}
+      </div>
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="container section" aria-labelledby="more-title">
+        <div class="section-head">
+          <h2 class="d h2" id="more-title">More art</h2>
+          <a class="more" href="/art/">All works →</a>
+        </div>
+        <div class="more-works">{more.map((w) => <ArtCard content={content} work={w} />)}</div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .detail {
+    padding-bottom: 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 56px;
+    align-items: start;
+    margin-top: 32px;
+  }
+  .media.narrow {
+    max-width: 320px;
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .title {
+    font-size: clamp(34px, 4.4vw, 56px);
+  }
+  .meta a {
+    font-weight: 600;
+  }
+  .price {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .ask {
+    font-size: 15px;
+  }
+  .more-works {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 72px;
+    align-items: end;
+  }
+  .more-works > :global(.is-wide) {
+    width: min(100%, 420px);
+  }
+</style>

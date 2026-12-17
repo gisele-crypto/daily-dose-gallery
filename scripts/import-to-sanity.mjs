@@ -5,7 +5,7 @@
  * Usage:
  *   SANITY_STUDIO_PROJECT_ID=xxxx SANITY_AUTH_TOKEN=<editor token> npm run import
  *
- * Documents get fixed ids (artwork-<slug>, artist-<slug>, home, about, ...).
+ * Documents get fixed ids (artwork-<slug>, artist-<slug>, homePage, settings, ...).
  * Existing documents are left alone, so running it again never overwrites
  * what the owner changed in the Studio. Add --force to replace them anyway.
  */
@@ -117,28 +117,89 @@ for (const w of works.works) {
   });
 }
 
-const g = site.gallery;
-await save({ _id: "gallery", _type: "gallery", ...g });
-await save({
-  _id: "home",
-  _type: "home",
-  heroArtwork: ref(`artwork-${site.home.heroArtwork}`),
-  heroLabel: site.home.heroLabel,
-});
-await save({
-  _id: "about",
-  _type: "about",
-  sections: site.about.sections.map((s) => ({ _key: key(), _type: "section", ...s })),
-  image: ref(`artwork-${site.about.image}`),
-  closing: site.about.closing,
-});
-const photos = [];
-for (const p of site.contact.spacePhotos) {
-  const img = await upload(p.file);
-  if (img) photos.push({ ...img, _key: key(), alt: p.alt, caption: p.caption });
+// Homepage artworks: the new site shows father-mother, school and waiting.
+// Existing artworks are left alone; --set-featured sets the homepage choice once.
+if (process.argv.includes("--set-featured")) {
+  for (const w of works.works) {
+    await client
+      .patch(`artwork-${w.slug}`)
+      .set({ featuredOnHome: site.works.featuredOnHome.includes(w.slug) })
+      .commit()
+      .catch(() => console.warn(`  ! artwork-${w.slug} not found`));
+  }
+  console.log("  ~ homepage artworks set");
 }
-const { spacePhotos: _ignored, ...contactTexts } = site.contact;
-await save({ _id: "contact", _type: "contact", ...contactTexts, spacePhotos: photos });
+
+const withAlt = async (path, alt, extra = {}) => {
+  const img = await upload(path);
+  return img ? { ...img, alt, ...extra } : undefined;
+};
+
+const st = site.studio;
+await save({ _id: "settings", _type: "settings", ...st });
+
+const h = site.home;
+await save({
+  _id: "homePage",
+  _type: "homePage",
+  heroTitle: h.heroTitle,
+  heroText: h.heroText,
+  heroImage: await withAlt(h.heroImage, h.heroAlt),
+  pillars: h.pillars.map((p) => ({ _key: key(), _type: "pillar", ...p })),
+  adviceLabel: h.adviceLabel,
+  adviceTitle: h.adviceTitle,
+  adviceText: h.adviceText,
+  adviceButton: h.adviceButton,
+  adviceArtwork: ref(`artwork-${h.adviceArtwork}`),
+});
+
+const sp = site.studioPage;
+await save({ _id: "studioPage", _type: "studioPage", title: sp.title, intro: sp.intro, note: sp.note });
+for (const [i, x] of sp.services.entries()) {
+  const slug = x.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  await save({ _id: `service-${slug}`, _type: "studioService", ...x, order: (i + 1) * 10 });
+}
+
+const c = site.contact;
+await save({
+  _id: "contactPage",
+  _type: "contactPage",
+  title: c.title,
+  text: c.text,
+  image: await withAlt(c.image, c.alt),
+});
+
+for (const [i, p] of site.interior.entries()) {
+  await save({
+    _id: `interior-${p.slug}`,
+    _type: "interiorProject",
+    title: p.title,
+    slug: { _type: "slug", current: p.slug },
+    image: await withAlt(findImage("interior", p.slug), p.alt),
+    featuredOnHome: p.home,
+    order: (i + 1) * 10,
+  });
+}
+
+for (const [i, p] of site.products.entries()) {
+  const image = await withAlt(findImage("design", p.slug), p.alt, { _key: key() });
+  await save({
+    _id: `product-${p.slug}`,
+    _type: "product",
+    title: p.title,
+    slug: { _type: "slug", current: p.slug },
+    ...(p.maker ? { maker: p.maker } : {}),
+    images: image ? [image] : [],
+    description: p.description.map(block),
+    details: p.details,
+    ...(p.price ? { price: p.price } : {}),
+    stock: p.stock,
+    ...(p.shippingCost ? { shippingCost: p.shippingCost } : {}),
+    featuredOnHome: p.home,
+    order: (i + 1) * 10,
+  });
+}
+
 // Privacy statement: headings, paragraphs and bullet lists; email addresses as links.
 const richBlock = ({ type, text }) => {
   const markDefs = [];
@@ -161,6 +222,7 @@ const richBlock = ({ type, text }) => {
     children,
   };
 };
-await save({ _id: "privacy", _type: "privacy", body: (site.privacy ?? []).map(richBlock) });
+await save({ _id: "privacyPage", _type: "privacyPage", body: (site.privacy ?? []).map(richBlock) });
+await save({ _id: "termsPage", _type: "termsPage", body: (site.terms ?? []).map(richBlock) });
 
-console.log("Done. Open /studio to check, then publish anything to trigger a site build.");
+console.log("Done. Open /cms to check, then publish anything to trigger a site build.");

@@ -1,0 +1,42 @@
+---
+import Pic from "./Pic.astro";
+import type { InteriorProject } from "../lib/types";
+
+interface Props {
+  projects: InteriorProject[];
+}
+const { projects } = Astro.props;
+---
+
+<div class="interior-grid">
+  {
+    projects.map((p) => (
+      <figure id={p.slug}>
+        <Pic
+          image={p.photo.image}
+          alt={p.photo.alt}
+          focus={p.photo.focus}
+          ratio="4 / 5"
+          sizes="(min-width: 1320px) 400px, (min-width: 860px) 31vw, (min-width: 600px) 46vw, 92vw"
+          widths={[400, 600, 800, 1200]}
+        />
+        <figcaption class="k">{p.title}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .interior-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 24px;
+  }
+  figure {
+    scroll-margin-top: 24px;
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+</style>

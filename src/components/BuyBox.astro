@@ -1,0 +1,225 @@
+---
+/**
+ * Buy form for one artwork or design piece. Posts to /api/checkout
+ * (netlify/functions/checkout.mjs), which checks price and availability in
+ * Sanity again and sends the buyer on to Mollie. Shown only when the piece
+ * has a price and is available; otherwise the page shows an enquiry button.
+ */
+import { euro } from "../lib/content";
+
+interface Props {
+  kind: "artwork" | "product";
+  id: string;
+  title: string;
+  price: number;
+  shippingCost?: number | undefined;
+}
+
+const { kind, id, title, price, shippingCost } = Astro.props;
+const canDeliver = typeof shippingCost === "number" && shippingCost >= 0;
+---
+
+<form class="buy" id="buy" method="post" action="/api/checkout" data-buy data-price={price} data-shipping={shippingCost ?? ""}>
+  <input type="hidden" name="kind" value={kind} />
+  <input type="hidden" name="id" value={id} />
+
+  <fieldset>
+    <legend class="k">Delivery</legend>
+    <label class="choice">
+      <input type="radio" name="delivery" value="pickup" checked />
+      <span>Pick up in Blaricum <span class="muted">(free)</span></span>
+    </label>
+    {
+      canDeliver && (
+        <label class="choice">
+          <input type="radio" name="delivery" value="delivery" />
+          <span>
+            Delivery in the Netherlands <span class="muted">({shippingCost ? euro(shippingCost) : "free"})</span>
+          </span>
+        </label>
+      )
+    }
+  </fieldset>
+
+  <fieldset>
+    <legend class="k">Your details</legend>
+    <div class="fields">
+      <label>
+        <span>Name</span>
+        <input name="name" autocomplete="name" required maxlength="120" />
+      </label>
+      <label>
+        <span>Email</span>
+        <input name="email" type="email" autocomplete="email" required maxlength="200" />
+      </label>
+      <label>
+        <span>Phone</span>
+        <input name="phone" type="tel" autocomplete="tel" required maxlength="40" />
+      </label>
+      {
+        canDeliver && (
+          <div class="address" data-address hidden>
+            <label>
+              <span>Street and number</span>
+              <input name="street" autocomplete="street-address" maxlength="160" />
+            </label>
+            <label>
+              <span>Postcode</span>
+              <input name="postalCode" autocomplete="postal-code" maxlength="12" />
+            </label>
+            <label>
+              <span>City</span>
+              <input name="city" autocomplete="address-level2" maxlength="80" />
+            </label>
+          </div>
+        )
+      }
+      <label>
+        <span>Note <span class="muted">(optional)</span></span>
+        <textarea name="note" rows="2" maxlength="1000"></textarea>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="hp" aria-hidden="true">
+    <label for={`website-${id}`}>Leave this field empty</label>
+    <input id={`website-${id}`} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <label class="choice terms">
+    <input type="checkbox" name="terms" value="yes" required />
+    <span>I agree to the <a href="/terms/" target="_blank">terms and conditions</a> and the <a href="/privacy/" target="_blank">privacy statement</a>.</span>
+  </label>
+
+  <p class="total">Total <strong data-total>{euro(price)}</strong> <span class="muted">incl. VAT</span></p>
+  <button class="btn" type="submit">Buy {kind === "artwork" ? "this work" : "now"}</button>
+  <p class="muted small">You pay securely with iDEAL, card or another method via Mollie. {title} is yours once the payment is complete.</p>
+  <p class="error" role="alert" data-error></p>
+</form>
+
+<script>
+  const fmt = (n: number) =>
+    new Intl.NumberFormat("nl-NL", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    }).format(n);
+
+  const reasons: Record<string, string> = {
+    invalid: "Please fill in all fields and accept the terms.",
+    unavailable: "Sorry, this piece has just been sold or is no longer available.",
+    reserved: "Someone is paying for this piece right now. Please try again in half an hour, or send us an email.",
+    error: "Sorry, the payment could not be started. Please try again later or send us an email.",
+  };
+  const reason = new URLSearchParams(location.search).get("checkout");
+
+  for (const form of document.querySelectorAll<HTMLFormElement>("[data-buy]")) {
+    const error = form.querySelector<HTMLElement>("[data-error]");
+    if (reason && error) error.textContent = reasons[reason] ?? reasons.error!;
+    const price = Number(form.dataset.price);
+    const shipping = Number(form.dataset.shipping || 0);
+    const total = form.querySelector<HTMLElement>("[data-total]");
+    const address = form.querySelector<HTMLElement>("[data-address]");
+    const update = () => {
+      const delivery = form.querySelector<HTMLInputElement>("input[name=delivery]:checked")?.value === "delivery";
+      if (address) {
+        address.hidden = !delivery;
+        for (const input of address.querySelectorAll("input")) input.required = delivery;
+      }
+      if (total) total.textContent = fmt(price + (delivery ? shipping : 0));
+    };
+    form.addEventListener("change", update);
+    update();
+    form.addEventListener("submit", () => {
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+      // Prevent a double payment from a double click.
+      setTimeout(() => button && (button.disabled = true), 0);
+    });
+  }
+</script>
+
+<style>
+  .buy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 30rem;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: 10px;
+  }
+  .choice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+  .choice input {
+    margin-top: 5px;
+    accent-color: var(--text);
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .fields,
+  .address {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .address[hidden] {
+    display: none;
+  }
+  .fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 15px;
+  }
+  input:not([type="radio"], [type="checkbox"]),
+  textarea {
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--text);
+    border-radius: 0;
+    font: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  .terms {
+    font-size: 15px;
+  }
+  .terms a {
+    text-underline-offset: 3px;
+  }
+  .total {
+    font-size: 19px;
+  }
+  .small {
+    font-size: 14px;
+  }
+  .buy {
+    scroll-margin-top: 24px;
+  }
+  .error {
+    font-weight: 600;
+    border-left: 3px solid var(--text);
+    padding-left: 12px;
+  }
+  .error:empty {
+    display: none;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

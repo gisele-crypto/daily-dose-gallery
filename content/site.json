@@ -1,21 +1,16 @@
 {
-  "gallery": {
-    "name": "Daily Dose Gallery",
-    "email": "hello@dailydosegallery.com",
+  "studio": {
+    "name": "Studio DSGNN",
+    "legalName": "Rocking Roses",
+    "email": "hello@studiodsgnn.com",
     "street": "Meentweg 37 B",
     "postalCode": "1261 XS",
     "city": "Blaricum",
     "country": "The Netherlands",
-    "openingHours": "Tuesday & Thursday, 10:00–16:00. Other days by appointment.",
-    "openingDays": [
-      "Tuesday",
-      "Thursday"
-    ],
-    "opens": "10:00",
-    "closes": "16:00",
+    "visits": "The art can be viewed by appointment.",
     "kvk": "56314205",
     "btw": "NL852070019B01",
-    "instagram": "https://www.instagram.com/dailydose.gallery/"
+    "instagram": "https://www.instagram.com/studio_dsgnn/"
   },
   "artist": {
     "bio": [
@@ -55,58 +50,150 @@
     "featuredOnHome": [
       "father-mother",
       "school",
-      "waiting",
-      "el-mayamero"
+      "waiting"
     ]
   },
   "home": {
-    "heroArtwork": "distance",
-    "heroLabel": "Featured artist"
-  },
-  "about": {
-    "sections": [
+    "heroTitle": "Pieces that tell your story.",
+    "heroText": "Unique art and interior pieces, each with a story and a soul. They turn your house into a home and give you that warm, good feeling, day after day. Pieces that never lose their magic, making you happy forever and ever.",
+    "heroImage": "images/interior/warm-minimal.jpg",
+    "heroAlt": "A warm, minimal living room with a low sofa and a black vase",
+    "pillars": [
       {
-        "statement": "Art is a daily dose.",
-        "paragraphs": [
-          "Daily Dose Gallery is built on one belief: art belongs in everyday life. Every morning, every evening, every time you walk past it.",
-          "We choose work that does something to you. Work that lifts you, calms you and makes you feel alive. A painting on your wall is a dose of joy you take every single day."
-        ]
+        "title": "Art",
+        "text": "Original paintings with a story. Every work is one of a kind, chosen because it brings joy to a room.",
+        "linkLabel": "See available works",
+        "link": "/art/"
       },
       {
-        "statement": "Art changes a room. And the person in it.",
-        "paragraphs": [
-          "A painting brings warmth to a wall and life to a space. It gives your home character, a heart and a story of its own.",
-          "It works on you, too. Colour lifts your mood. A moment of looking slows you down and lets you breathe. Every day you see something new in it, and every day it feels a little more yours.",
-          "Hang it where you start your day. Where you come home. Where you rest. That is where it does its work.",
-          "Online, and at home in Blaricum. Easy to discover. Easy to live with."
-        ]
+        "title": "Interior",
+        "text": "Interior design and styling advice, from one room to the whole house. Always with an eye for the art on your walls.",
+        "linkLabel": "Discover the studio",
+        "link": "/studio/"
+      },
+      {
+        "title": "Design",
+        "text": "Unique furniture, lighting and objects with soul. Special pieces that make you smile every time you see them.",
+        "linkLabel": "Shop design",
+        "link": "/design/"
       }
     ],
-    "image": "baila-2",
-    "closing": "Take it daily."
+    "adviceLabel": "Art advice",
+    "adviceTitle": "Which work fits your wall?",
+    "adviceText": "Send a photo of your room. We suggest works that fit the space, the light and your interior, and you can try a painting at home before you decide.",
+    "adviceButton": "Ask for art advice",
+    "adviceArtwork": "baila-2"
   },
-  "contact": {
-    "appointmentLabel": "By appointment",
-    "appointmentStatement": "Come and see the work in person.",
-    "appointmentText": "Every painting looks different in real life. Visit us on Tuesday or Thursday, or send us an email to arrange another day. We look forward to welcoming you.",
-    "buttonLabel": "Send an email",
-    "spacePhotos": [
+  "interior": [
+    {
+      "slug": "paris-chic",
+      "title": "Paris Chic",
+      "alt": "Classic living room with curved sofas, a marble fireplace and tall windows",
+      "home": true
+    },
+    {
+      "slug": "terra-rossa",
+      "title": "Terra Rossa",
+      "alt": "Terracotta kitchen with a marble island",
+      "home": true
+    },
+    {
+      "slug": "full-marble",
+      "title": "Full Marble",
+      "alt": "Bathroom in white marble with a gold ceiling",
+      "home": true
+    },
+    {
+      "slug": "soft-stone",
+      "title": "Soft Stone",
+      "alt": "Living room in soft stone tones with a corner sofa and wooden stools",
+      "home": true
+    },
+    {
+      "slug": "golden-hour",
+      "title": "Golden Hour",
+      "alt": "Boutique space with concrete walls and golden light",
+      "home": true
+    },
+    {
+      "slug": "black-barn",
+      "title": "Black Barn",
+      "alt": "Black wooden house with a terrace and tall grasses",
+      "home": true
+    },
+    {
+      "slug": "warm-minimal",
+      "title": "Warm Minimal",
+      "alt": "A warm, minimal living room with a low sofa and a black vase",
+      "home": false
+    },
+    {
+      "slug": "midnight-lounge",
+      "title": "Midnight Lounge",
+      "alt": "Dark, cosy lounge with a linen sofa and black side tables",
+      "home": false
+    },
+    {
+      "slug": "urban-loft",
+      "title": "Urban Loft",
+      "alt": "Dining area with a concrete wall and brass pendant lights",
+      "home": false
+    }
+  ],
+  "products": [
+    {
+      "slug": "golden-face",
+      "title": "Golden Face",
+      "maker": null,
+      "alt": "Gold sculptural face on a round mirrored table",
+      "price": null,
+      "stock": 1,
+      "shippingCost": null,
+      "home": true,
+      "description": [
+        "A sculptural face in polished gold that catches the light from every side."
+      ],
+      "details": []
+    }
+  ],
+  "studioPage": {
+    "title": "Choose how we work together",
+    "intro": "Studio DSGNN is where art, interior and design meet. We advise on your home as a whole: the rooms, the pieces and the art on the walls.",
+    "note": "Prices include VAT. New furniture, art and design pieces are not included.",
+    "services": [
       {
-        "file": "images/space/ground-floor.jpg",
-        "alt": "The ground floor of Daily Dose Gallery, a white space with a glass facade and a concrete wall",
-        "caption": "Ground floor"
+        "title": "Styling for sale",
+        "text": "Make your home irresistible to buyers. We declutter, simplify and highlight your home's best features, with subtle touches that make every room feel inviting.",
+        "price": "€ 50 per m²",
+        "buttonLabel": "Book sale styling",
+        "highlight": false
       },
       {
-        "file": "images/space/upper-floor.jpg",
-        "alt": "The upper floor of Daily Dose Gallery, with a glass wall overlooking the garden",
-        "caption": "Upper floor"
+        "title": "Styling for living",
+        "text": "Together we turn your current home into a haven of calm. Using your own belongings, we redesign your space to feel fresh, balanced and uniquely yours.",
+        "price": "€ 100 per m²",
+        "buttonLabel": "Book home styling",
+        "highlight": true
+      },
+      {
+        "title": "Full transformation",
+        "text": "Every room thoughtfully arranged, free from clutter, with a quiet elegance, down to the digitising of your documents. New furniture, art and design pieces are not included.",
+        "price": "€ 199 per m²",
+        "buttonLabel": "Book full styling",
+        "highlight": false
       }
     ]
+  },
+  "contact": {
+    "title": "See it, feel it, live with it.",
+    "text": "Art, interior and design under one roof. Come by to see the paintings in person and talk about your home.",
+    "image": "images/interior/soft-stone.jpg",
+    "alt": "Living room in soft stone tones with a corner sofa and wooden stools"
   },
   "privacy": [
     {
       "type": "p",
-      "text": "Daily Dose Gallery respects your privacy. This statement explains what personal data we collect, why, and what your rights are."
+      "text": "Studio DSGNN respects your privacy. This statement explains what personal data we collect, why, and what your rights are."
     },
     {
       "type": "h2",
@@ -114,11 +201,11 @@
     },
     {
       "type": "p",
-      "text": "Daily Dose Gallery, Meentweg 37 B, 1261 XS Blaricum, the Netherlands."
+      "text": "Studio DSGNN is a trade name of Rocking Roses, Meentweg 37 B, 1261 XS Blaricum, the Netherlands."
     },
     {
       "type": "p",
-      "text": "KvK 56314205 · hello@dailydosegallery.com"
+      "text": "KvK 56314205 · hello@studiodsgnn.com"
     },
     {
       "type": "h2",
@@ -126,7 +213,7 @@
     },
     {
       "type": "li",
-      "text": "When you email us or click “Enquire”: your name, email address and the content of your message."
+      "text": "When you email us, click “Enquire” or book the studio: your name, email address and the content of your message."
     },
     {
       "type": "li",
@@ -134,7 +221,7 @@
     },
     {
       "type": "li",
-      "text": "When you buy a work: your name, address, email address, phone number and payment details, as needed to complete the sale and delivery."
+      "text": "When you buy a work or a design piece: your name, address, email address and phone number, as needed to complete the sale and delivery. Payments are handled by Mollie; we do not see or store your card or bank details."
     },
     {
       "type": "h2",
@@ -186,7 +273,7 @@
     },
     {
       "type": "p",
-      "text": "We work with a small number of trusted service providers who process data on our behalf, such as our website host (Netlify), our content system (Sanity) and our email and newsletter providers. They may only use your data to provide their service to us."
+      "text": "We work with a small number of trusted service providers who process data on our behalf, such as our website host (Netlify), our content system (Sanity), our payment provider (Mollie) and our email and newsletter providers. They may only use your data to provide their service to us."
     },
     {
       "type": "h2",
@@ -202,7 +289,7 @@
     },
     {
       "type": "p",
-      "text": "You have the right to see, correct or delete your personal data, to object to its use, and to receive a copy of it. You can also withdraw your consent at any time. Just email us at hello@dailydosegallery.com."
+      "text": "You have the right to see, correct or delete your personal data, to object to its use, and to receive a copy of it. You can also withdraw your consent at any time. Just email us at hello@studiodsgnn.com."
     },
     {
       "type": "p",
@@ -218,7 +305,85 @@
     },
     {
       "type": "p",
-      "text": "Last updated: November 2026."
+      "text": "Last updated: December 2026."
+    }
+  ],
+  "terms": [
+    {
+      "type": "p",
+      "text": "These terms apply to every purchase made through studiodsgnn.com."
+    },
+    {
+      "type": "h2",
+      "text": "Who we are"
+    },
+    {
+      "type": "p",
+      "text": "Studio DSGNN is a trade name of Rocking Roses, Meentweg 37 B, 1261 XS Blaricum, the Netherlands. KvK 56314205 · VAT NL852070019B01 · hello@studiodsgnn.com"
+    },
+    {
+      "type": "h2",
+      "text": "Prices and payment"
+    },
+    {
+      "type": "li",
+      "text": "All prices are in euros and include VAT."
+    },
+    {
+      "type": "li",
+      "text": "Delivery costs, if any, are shown before you pay."
+    },
+    {
+      "type": "li",
+      "text": "You pay online through Mollie (for example iDEAL, credit card or Bancontact). Your purchase is final once the payment has succeeded."
+    },
+    {
+      "type": "li",
+      "text": "Most works and pieces are one of a kind. If two people pay for the same piece at the same moment, the first payment counts and the other is refunded in full."
+    },
+    {
+      "type": "h2",
+      "text": "Pick-up and delivery"
+    },
+    {
+      "type": "li",
+      "text": "Pick-up at the studio in Blaricum is free. We contact you within two working days to arrange a moment."
+    },
+    {
+      "type": "li",
+      "text": "Where delivery is offered, we deliver within the Netherlands. We agree the delivery date with you."
+    },
+    {
+      "type": "li",
+      "text": "The risk of damage passes to you when the piece is picked up or delivered."
+    },
+    {
+      "type": "h2",
+      "text": "Right of withdrawal"
+    },
+    {
+      "type": "p",
+      "text": "You may cancel your purchase within 14 days after receiving it, without giving a reason. Let us know by email within those 14 days. Return the piece undamaged and in its original condition within 14 days after your message; the cost of returning it is yours. We refund the purchase price, including the standard delivery cost, within 14 days after we receive the piece back."
+    },
+    {
+      "type": "h2",
+      "text": "Complaints"
+    },
+    {
+      "type": "p",
+      "text": "Is something not right? Email us within a reasonable time after you notice it, and we will find a solution together."
+    },
+    {
+      "type": "h2",
+      "text": "Law"
+    },
+    {
+      "type": "p",
+      "text": "Dutch law applies to these terms and to every purchase."
+    },
+    {
+      "type": "p",
+      "text": "Last updated: December 2026."
     }
   ]
 }

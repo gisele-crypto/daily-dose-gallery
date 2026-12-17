@@ -1,16 +1,24 @@
 ---
 import Base from "../layouts/Base.astro";
+import { getContent } from "../lib/content";
+
+const content = await getContent();
 ---
 
-<Base noindex title="Page not found — Daily Dose Gallery" description="This page does not exist. Go back to Daily Dose Gallery, contemporary paintings in Blaricum, Het Gooi.">
-  <section class="container section">
-    <div class="split">
-      <p class="label">Not found</p>
-      <div>
-        <h1 class="statement">Page not found.</h1>
-        <p class="body" style="margin: 24px 0 16px">This page does not exist or has moved.</p>
-        <a class="link" href="/">Back to home</a>
-      </div>
-    </div>
+<Base noindex title={`Page not found — ${content.studio.name}`} description={`This page does not exist. Go back to ${content.studio.name}: art, interior and design.`}>
+  <section class="container page-top bottom">
+    <p class="k">Not found</p>
+    <h1 class="d h1">Page not found.</h1>
+    <p class="lead">This page does not exist or has moved.</p>
+    <div class="buttons"><a class="btn" href="/">Back to home</a><a class="btn btn-outline" href="/art/">View the art</a></div>
   </section>
 </Base>
+
+<style>
+  .bottom {
+    padding-bottom: var(--section);
+  }
+  .buttons {
+    margin-top: 32px;
+  }
+</style>

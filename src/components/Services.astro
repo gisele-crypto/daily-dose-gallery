@@ -1,0 +1,60 @@
+---
+import { mailto } from "../lib/content";
+import type { Content } from "../lib/types";
+
+interface Props {
+  content: Content;
+}
+const { content } = Astro.props;
+---
+
+<div class="services">
+  {
+    content.services.map((s) => (
+      <article class:list={{ highlight: s.highlight }}>
+        <h3 class="d">{s.title}</h3>
+        <p class="text">{s.text}</p>
+        {s.price && <p class="price">{s.price}</p>}
+        <a
+          class:list={["btn", s.highlight ? "btn-white" : ""]}
+          href={mailto(content, `Booking: ${s.title}`)}
+        >
+          {s.buttonLabel}
+        </a>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 24px;
+  }
+  article {
+    border: 2px solid var(--text);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  h3 {
+    font-size: 24px;
+  }
+  .text {
+    color: var(--body);
+    flex-grow: 1;
+  }
+  .price {
+    font-weight: 600;
+    font-size: 22px;
+  }
+  .highlight {
+    background: var(--text);
+    color: #fff;
+  }
+  .highlight .text {
+    color: #d6d6d6;
+  }
+</style>

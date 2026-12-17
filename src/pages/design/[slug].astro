@@ -1,0 +1,140 @@
+---
+import Base from "../../layouts/Base.astro";
+import Pic from "../../components/Pic.astro";
+import BuyBox from "../../components/BuyBox.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { getContent, productBuyable, productEnquiryHref, productPriceLabel, productUrl } from "../../lib/content";
+import { clip, productJsonLd, stripHtml } from "../../lib/seo";
+import type { Product } from "../../lib/types";
+
+export async function getStaticPaths() {
+  const content = await getContent();
+  return content.products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const content = await getContent();
+const text = stripHtml(product.descriptionHtml);
+const canBuy = productBuyable(product);
+const [main, ...rest] = product.photos;
+const more = content.products.filter((p) => p.slug !== product.slug && p.stock > 0).slice(0, 4);
+---
+
+<Base
+  title={`${product.title} — ${productPriceLabel(product)} | ${content.studio.name}`}
+  description={clip(`${product.title}${product.maker ? ` by ${product.maker}` : ""}. ${text}`)}
+  breadcrumbs={[
+    { name: "Design", path: "/design/" },
+    { name: product.title, path: productUrl(product) },
+  ]}
+  jsonLd={[await productJsonLd(product, text || product.title)]}
+  shareImage={main?.image}
+  shareAlt={main?.alt}
+>
+  <section class="container page-top detail">
+    <a class="back" href="/design/">← Design shop</a>
+    <div class="grid">
+      <div class="photos">
+        {
+          main && (
+            <Pic image={main.image} alt={main.alt} focus={main.focus} eager sizes="(min-width: 1000px) 600px, 92vw" widths={[400, 600, 900, 1200]} />
+          )
+        }
+        {
+          rest.length > 0 && (
+            <div class="thumbs">
+              {rest.map((p) => (
+                <Pic image={p.image} alt={p.alt} focus={p.focus} ratio="1 / 1" sizes="(min-width: 1000px) 290px, 45vw" widths={[300, 600]} />
+              ))}
+            </div>
+          )
+        }
+      </div>
+      <div class="info">
+        <h1 class="d title">{product.title}</h1>
+        {product.maker && <p class="muted">{product.maker}</p>}
+        <p class="price">{productPriceLabel(product)}</p>
+        {product.descriptionHtml && <div class="prose" set:html={product.descriptionHtml} />}
+        {
+          product.details.length > 0 && (
+            <ul class="details">
+              {product.details.map((d) => (
+                <li>{d}</li>
+              ))}
+            </ul>
+          )
+        }
+        {
+          canBuy && product.price ? (
+            <BuyBox kind="product" id={product.id} title={product.title} price={product.price} shippingCost={product.shippingCost} />
+          ) : (
+            <div class="buttons">
+              <a class="btn" href={productEnquiryHref(content, product)}>Ask about this piece</a>
+            </div>
+          )
+        }
+        {canBuy && <p class="ask">Questions first? <a href={productEnquiryHref(content, product)}>Send us an email</a>.</p>}
+      </div>
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="container section" aria-labelledby="more-title">
+        <div class="section-head">
+          <h2 class="d h2" id="more-title">More design</h2>
+          <a class="more" href="/design/">Shop all →</a>
+        </div>
+        <div class="products">{more.map((p) => <ProductCard product={p} />)}</div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .detail {
+    padding-bottom: var(--section);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 56px;
+    align-items: start;
+    margin-top: 32px;
+  }
+  .thumbs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .title {
+    font-size: clamp(34px, 4.4vw, 56px);
+  }
+  .price {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .details {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--body);
+  }
+  .ask {
+    font-size: 15px;
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 24px;
+  }
+</style>

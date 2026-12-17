@@ -1,8 +1,8 @@
 ---
 import { Picture } from "astro:assets";
 import Base from "../../layouts/Base.astro";
-import WorkGroups from "../../components/WorkGroups.astro";
-import { artistUrl, getContent } from "../../lib/content";
+import ArtCard from "../../components/ArtCard.astro";
+import { artistUrl, getContent, sortedWorks } from "../../lib/content";
 import { srcProps } from "../../lib/image";
 import { artworkJsonLd, personJsonLd, shareImageUrl, stripHtml } from "../../lib/seo";
 import type { Artist } from "../../lib/types";
@@ -18,7 +18,7 @@ interface Props {
 
 const { artist } = Astro.props;
 const content = await getContent();
-const works = content.artworks.filter((w) => w.artistSlug === artist.slug);
+const works = sortedWorks(content.artworks.filter((w) => w.artistSlug === artist.slug));
 const bioText = stripHtml(artist.bioHtml);
 const portraitUrl = artist.portrait ? await shareImageUrl(artist.portrait) : undefined;
 const jsonLd = [
@@ -28,17 +28,18 @@ const jsonLd = [
 const lines = [artist.origin, artist.selfTaught ? "Self-taught" : ""].filter(Boolean);
 const shareWork = works.find((w) => !w.placeholder);
 // Paintings by the artist at the gallery, then as much of the bio as fits.
-const lead = `Paintings by ${artist.name} at Daily Dose Gallery in Blaricum, Het Gooi.`;
+const lead = `Paintings by ${artist.name} at ${content.studio.name} in ${content.studio.city}.`;
 const room = 158 - lead.length;
 const description =
   bioText.length > room ? `${lead} ${bioText.slice(0, bioText.lastIndexOf(" ", room - 2))}…` : `${lead} ${bioText}`;
 ---
 
 <Base
-  title={`${artist.name} — Paintings | Daily Dose Gallery`}
+  title={`${artist.name} — Paintings | ${content.studio.name}`}
   description={description}
-  shareWork={shareWork}
-  breadcrumbs={[{ name: artist.name, path: artistUrl(artist) }]}
+  shareImage={shareWork?.image}
+  shareAlt={shareWork?.title}
+  breadcrumbs={[{ name: "Art", path: "/art/" }, { name: artist.name, path: artistUrl(artist) }]}
   jsonLd={jsonLd}
 >
   <section class="container intro">
@@ -64,11 +65,11 @@ const description =
         }
       </div>
       <div class="text">
-        <p class="label">Artist</p>
-        <h1 class="statement name">{artist.name}</h1>
+        <p class="k">Artist</p>
+        <h1 class="d name">{artist.name}</h1>
         {lines.length > 0 && <p class="muted origin">{lines.join(" · ")}</p>}
-        <div class="body bio" set:html={artist.bioHtml} />
-        {works.length > 0 && <a class="link" href="#works">View works</a>}
+        <div class="prose bio" set:html={artist.bioHtml} />
+        {works.length > 0 && <a class="more" href="#works">View works ↓</a>}
       </div>
     </div>
   </section>
@@ -76,8 +77,8 @@ const description =
   {
     works.length > 0 && (
       <section class="container section" id="works" aria-labelledby="works-label">
-        <h2 class="label works-label" id="works-label">Works</h2>
-        <WorkGroups content={content} works={works} />
+        <h2 class="d h2 works-label" id="works-label">Works</h2>
+        <div class="works">{works.map((w) => <ArtCard content={content} work={w} />)}</div>
       </section>
     )
   }
@@ -86,7 +87,7 @@ const description =
     artist.exhibitions.length > 0 && (
       <section class="container section" aria-labelledby="exhibitions-label">
         <div class="split">
-          <h2 class="label" id="exhibitions-label">Exhibitions</h2>
+          <h2 class="k" id="exhibitions-label">Exhibitions</h2>
           <ul class="exhibitions">
             {artist.exhibitions.map((e) => (
               <li>
@@ -104,8 +105,8 @@ const description =
     artist.quote && (
       <section class="container section" aria-labelledby="quote-label">
         <div class="split">
-          <h2 class="label" id="quote-label">In their words</h2>
-          <blockquote class="statement quote">{artist.quote}</blockquote>
+          <h2 class="k" id="quote-label">In their words</h2>
+          <blockquote class="d quote">{artist.quote}</blockquote>
         </div>
       </section>
     )
@@ -114,7 +115,29 @@ const description =
 
 <style>
   .intro {
-    padding-top: 24px;
+    padding-top: 56px;
+  }
+  .split {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      gap: 32px;
+    }
+  }
+  .works {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 72px;
+    align-items: end;
+  }
+  .works > :global(.is-wide) {
+    width: min(100%, 420px);
+  }
+  .name {
+    font-size: clamp(34px, 4.4vw, 56px);
   }
   .intro-grid {
     display: grid;
@@ -145,7 +168,7 @@ const description =
     color: var(--muted);
   }
   .name {
-    margin-top: 16px;
+    margin-top: 12px;
   }
   .origin {
     margin-top: 12px;
@@ -165,7 +188,6 @@ const description =
     padding: 0;
     list-style: none;
     max-width: 760px;
-    font-size: 19px;
     color: var(--body);
   }
   .exhibitions li {
@@ -174,12 +196,13 @@ const description =
     justify-content: space-between;
     gap: 4px 24px;
     padding: 16px 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid #ddd;
   }
   .exhibitions li:last-child {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid #ddd;
   }
   .quote {
     margin: 0;
+    font-size: clamp(24px, 3vw, 34px);
   }
 </style>

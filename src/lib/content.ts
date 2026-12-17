@@ -6,22 +6,13 @@
  */
 import { localContent } from "../data/local";
 import { sanityContent, sanityConfigured } from "./sanity";
-import type { Artist, Artwork, Content, Format } from "./types";
+import type { Artist, Artwork, Content, Format, Product } from "./types";
 
 let cache: Promise<Content> | undefined;
 
 export function getContent(): Promise<Content> {
-  cache ??= sanityConfigured()
-    ? sanityContent().then((content) => {
-        // Safety net while setting up: an empty Sanity project (before the
-        // first import) keeps the current content online.
-        if (content.artworks.length === 0) {
-          console.warn("[content] Sanity has no artworks yet: using local content.");
-          return localContent();
-        }
-        return content;
-      })
-    : Promise.resolve(localContent());
+  const local = localContent();
+  cache ??= sanityConfigured() ? sanityContent(local) : Promise.resolve(local);
   return cache;
 }
 
@@ -57,7 +48,60 @@ export function sortedArtists(content: Content): Artist[] {
 
 export function enquiryHref(content: Content, work: Artwork): string {
   const subject = `Enquiry: ${work.title} by ${artistOf(content, work).name}`;
-  return `mailto:${content.gallery.email}?subject=${encodeURIComponent(subject)}`;
+  return mailto(content, subject);
+}
+
+export function productEnquiryHref(content: Content, product: Product): string {
+  return mailto(content, `Enquiry: ${product.title}`);
+}
+
+export function mailto(content: Content, subject?: string): string {
+  const q = subject ? `?subject=${encodeURIComponent(subject)}` : "";
+  return `mailto:${content.studio.email}${q}`;
+}
+
+export function artworkUrl(work: Pick<Artwork, "slug">): string {
+  return `/art/${work.slug}/`;
+}
+
+export function productUrl(product: Pick<Product, "slug">): string {
+  return `/design/${product.slug}/`;
+}
+
+/** "€ 1.250" (Dutch notation, no cents when whole). */
+export function euro(amount: number): string {
+  return new Intl.NumberFormat("nl-NL", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount);
+}
+
+/** True when the work can be bought online right now. */
+export function buyable(work: Artwork): boolean {
+  return work.status === "available" && typeof work.price === "number" && work.price > 0;
+}
+
+export function productBuyable(p: Product): boolean {
+  return p.stock > 0 && typeof p.price === "number" && p.price > 0;
+}
+
+export function priceLabel(work: Artwork): string {
+  if (work.status === "sold") return "Sold";
+  if (work.status === "reserved") return "Reserved";
+  return work.price ? euro(work.price) : "Price on request";
+}
+
+export function productPriceLabel(p: Product): string {
+  if (p.stock <= 0) return "Sold";
+  return p.price ? euro(p.price) : "Price on request";
+}
+
+/** Works in display order: available first, then by order and title. */
+export function sortedWorks(works: Artwork[]): Artwork[] {
+  return [...works].sort(
+    (a, b) => statusRank[a.status] - statusRank[b.status] || a.order - b.order || a.title.localeCompare(b.title),
+  );
 }
 
 export function imageRatio(work: Artwork): number {

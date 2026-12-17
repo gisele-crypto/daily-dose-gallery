@@ -6,8 +6,18 @@ export type Format = "square" | "tall" | "landscape";
 /** A local (bundled) image or a remote one (Sanity CDN) with known size. */
 export type Img = ImageMetadata | { src: string; width: number; height: number };
 
-export interface Gallery {
+/** A photo with its description (alt text) and optional crop focus. */
+export interface Photo {
+  image: Img;
+  alt: string;
+  /** CSS object-position from the Sanity hotspot. */
+  focus?: string | undefined;
+}
+
+export interface Studio {
   name: string;
+  /** Legal entity behind the trade name, e.g. "Rocking Roses". */
+  legalName: string;
   url: string;
   email: string;
   street: string;
@@ -15,10 +25,8 @@ export interface Gallery {
   city: string;
   country: string;
   countryCode: string;
-  openingHours: string;
-  openingDays: string[];
-  opens: string;
-  closes: string;
+  /** For example "The art can be viewed by appointment." */
+  visits: string;
   kvk: string;
   btw: string;
   instagram?: string | undefined;
@@ -43,6 +51,8 @@ export interface Artist {
 }
 
 export interface Artwork {
+  /** Sanity document id, used by the checkout. */
+  id: string;
   slug: string;
   title: string;
   artistSlug: string;
@@ -53,41 +63,82 @@ export interface Artwork {
   /** Manual override; otherwise derived from height and width. */
   format?: Format | undefined;
   status: Status;
+  /** Euros including VAT; undefined = price on request. */
+  price?: number | undefined;
+  /** Euros; undefined = pick-up only. */
+  shippingCost?: number | undefined;
   featuredOnHome: boolean;
   pairWith?: string | undefined;
   order: number;
   image: Img;
-  /** CSS object-position from the image hotspot, used for the home crop. */
   focus?: string | undefined;
   /** True while the real photo is not yet supplied. */
   placeholder: boolean;
 }
 
-export interface AboutSection {
-  statement: string;
-  paragraphs: string[];
+export interface Product {
+  id: string;
+  slug: string;
+  title: string;
+  maker?: string | undefined;
+  photos: Photo[];
+  descriptionHtml: string;
+  details: string[];
+  price?: number | undefined;
+  stock: number;
+  shippingCost?: number | undefined;
+  featuredOnHome: boolean;
+  order: number;
+}
+
+export interface InteriorProject {
+  slug: string;
+  title: string;
+  photo: Photo;
+  featuredOnHome: boolean;
+  order: number;
+}
+
+export interface StudioService {
+  title: string;
+  text: string;
+  price: string;
+  buttonLabel: string;
+  highlight: boolean;
+  order: number;
+}
+
+export interface Pillar {
+  title: string;
+  text: string;
+  linkLabel: string;
+  link: string;
 }
 
 export interface Pages {
-  hero: { artworkSlug: string; label: string };
-  about: {
-    sections: AboutSection[];
-    imageSlug?: string | undefined;
-    closing: string;
+  home: {
+    heroTitle: string;
+    heroText: string;
+    heroPhoto: Photo;
+    pillars: Pillar[];
+    adviceLabel: string;
+    adviceTitle: string;
+    adviceText: string;
+    adviceButton: string;
+    adviceArtworkSlug?: string | undefined;
   };
-  contact: {
-    appointmentLabel: string;
-    appointmentStatement: string;
-    appointmentText: string;
-    buttonLabel: string;
-    spacePhotos: { image: Img; alt: string; caption: string }[];
-  };
-  privacyHtml?: string | undefined;
+  studio: { title: string; intro: string; note: string };
+  contact: { title: string; text: string; photo?: Photo | undefined };
+  privacyHtml: string;
+  termsHtml: string;
 }
 
 export interface Content {
-  gallery: Gallery;
+  studio: Studio;
   artists: Artist[];
   artworks: Artwork[];
+  products: Product[];
+  interior: InteriorProject[];
+  services: StudioService[];
   pages: Pages;
 }

@@ -27,7 +27,7 @@ const jsonLd = [
 ];
 const lines = [artist.origin, artist.selfTaught ? "Self-taught" : ""].filter(Boolean);
 const shareWork = works.find((w) => !w.placeholder);
-// Paintings by the artist at the gallery, then as much of the bio as fits.
+// Paintings by the artist at the studio, then as much of the bio as fits.
 const lead = `Paintings by ${artist.name} at ${content.studio.name} in ${content.studio.city}.`;
 const room = 158 - lead.length;
 const description =

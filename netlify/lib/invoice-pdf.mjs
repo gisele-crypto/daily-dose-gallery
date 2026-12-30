@@ -117,7 +117,10 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   doc.font("display").fontSize(16).fillColor(BLACK).text("THANK YOU FOR YOUR PURCHASE", L, y + 60);
 
   // Footer: black band like the website.
-  doc.rect(0, H - 84, W, 84).fill(BLACK);
+  // A black box within the page margins, like the footer block in the e-mail.
+  const boxH = 72;
+  const boxY = H - 56 - boxH;
+  doc.rect(L, boxY, R - L, boxH).fill(BLACK);
   // As much as fits on the first line, the rest centred below it.
   const SEP = "        "; // just space between the parts, as in the e-mail
   const parts = [
@@ -131,7 +134,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   doc.fontSize(8.5);
   const width = (t) => doc.font("text").widthOfString(t);
   const sepW = doc.font("text").widthOfString(SEP);
-  const max = R - L;
+  const max = R - L - 40;
   const rows = [[]];
   let used = 0;
   parts.forEach((t, i) => {
@@ -143,7 +146,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
     rows.at(-1).push(i);
     used += width(t, i) + (rows.at(-1).length > 1 ? sepW : 0);
   });
-  const top = H - 42 - (rows.length - 1) * 8;
+  const top = boxY + boxH / 2 - 5 - (rows.length - 1) * 8;
   rows.forEach((row, r) => {
     const total = row.reduce((sum, i, k) => sum + width(parts[i], i) + (k ? sepW : 0), 0);
     let x = (W - total) / 2;

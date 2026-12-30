@@ -18,6 +18,8 @@ export interface Studio {
   name: string;
   /** Legal entity behind the trade name, e.g. "Rocking Roses". */
   legalName: string;
+  /** Background colour behind cut-out product photos. */
+  productBackground?: string | undefined;
   url: string;
   email: string;
   street: string;
@@ -83,6 +85,8 @@ export interface Product {
   maker?: string | undefined;
   photos: Photo[];
   descriptionHtml: string;
+  /** Show photos whole on the shared product background. */
+  cutout: boolean;
   dimensions?: string | undefined;
   color?: string | undefined;
   material?: string | undefined;

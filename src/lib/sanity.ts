@@ -47,7 +47,7 @@ const query = `{
     "image": image${imageFields}
   },
   "products": *[_type == "product" && defined(slug.current) && count(images) > 0 && !(_id in path("drafts.**"))]{
-    _id, title, "slug": slug.current, maker, description, dimensions, color, material, details, price, stock, shippingCost,
+    _id, title, "slug": slug.current, maker, cutout, description, dimensions, color, material, details, price, stock, shippingCost,
     featuredOnHome, order,
     "images": images[defined(asset)]${imageFields}
   },
@@ -141,6 +141,7 @@ export async function sanityContent(local: Content): Promise<Content> {
     maker: p.maker || undefined,
     photos: (p.images ?? []).map((i: Raw) => photo(i, p.title)).filter(Boolean),
     descriptionHtml: p.description ? toHTML(p.description) : "",
+    cutout: p.cutout === true,
     dimensions: p.dimensions || undefined,
     color: p.color || undefined,
     material: p.material || undefined,
@@ -185,6 +186,7 @@ export async function sanityContent(local: Content): Promise<Content> {
       country: pick(s.country, local.studio.country),
       visits: pick(s.visits, local.studio.visits),
       legalName: pick(s.legalName, local.studio.legalName),
+      productBackground: /^#[0-9A-Fa-f]{6}$/.test(s.productBackground ?? "") ? s.productBackground : "#F2F0EC",
       kvk: pick(s.kvk, local.studio.kvk),
       btw: pick(s.btw, local.studio.btw),
       instagram: pick(s.instagram, local.studio.instagram),

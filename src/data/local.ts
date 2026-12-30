@@ -104,6 +104,7 @@ export function localContent(): Content {
       maker: p.maker ?? undefined,
       photos: [{ image: required(bySlug("design", p.slug), p.slug), alt: p.alt }],
       descriptionHtml: p.description.map((t) => `<p>${t}</p>`).join(""),
+      cutout: false,
       details: p.details,
       price: p.price ?? undefined,
       stock: p.stock,

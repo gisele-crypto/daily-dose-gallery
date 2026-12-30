@@ -18,12 +18,18 @@ interface Props {
   focus?: string | undefined;
   eager?: boolean;
   class?: string;
+  /** Show the whole photo on the shared product background instead of cropping. */
+  cutout?: boolean;
 }
 
-const { image, alt, sizes, widths, ratio, focus, eager = false } = Astro.props;
+const { image, alt, sizes, widths, ratio, focus, eager = false, cutout = false } = Astro.props;
 const usable = widths.filter((w) => w < image.width);
 const finalWidths = widths.some((w) => w >= image.width) ? [...usable, image.width] : usable;
-const style = [ratio ? `aspect-ratio:${ratio};object-fit:cover` : "", focus ? `object-position:${focus}` : ""]
+const style = (
+  cutout
+    ? [`aspect-ratio:${ratio ?? "1 / 1"};object-fit:contain`]
+    : [ratio ? `aspect-ratio:${ratio};object-fit:cover` : "", focus ? `object-position:${focus}` : ""]
+)
   .filter(Boolean)
   .join(";");
 ---
@@ -40,7 +46,7 @@ const style = [ratio ? `aspect-ratio:${ratio};object-fit:cover` : "", focus ? `o
   decoding="async"
   class={Astro.props.class}
   style={style || undefined}
-  pictureAttributes={{ class: "pic" }}
+  pictureAttributes={{ class: cutout ? "pic cutout" : "pic" }}
 />
 
 <style>
@@ -51,5 +57,12 @@ const style = [ratio ? `aspect-ratio:${ratio};object-fit:cover` : "", focus ? `o
   }
   :global(.pic img) {
     height: auto;
+  }
+  :global(.pic.cutout) {
+    background: var(--product-bg, #f2f0ec);
+  }
+  :global(.pic.cutout img) {
+    padding: 8%;
+    box-sizing: border-box;
   }
 </style>

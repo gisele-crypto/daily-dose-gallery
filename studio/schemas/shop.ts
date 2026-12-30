@@ -51,6 +51,14 @@ export const product = defineType({
       of: [defineArrayMember({ type: "image", options: { hotspot: true }, fields: [altField] })],
       validation: (r) => r.required().min(1),
     }),
+    defineField({
+      name: "cutout",
+      title: "Vrijstaande foto's",
+      description:
+        "Aan: de foto's staan heel in beeld op de vaste achtergrondkleur (te kiezen bij Instellingen). Uit: de foto vult het hele vlak.",
+      type: "boolean",
+      initialValue: true,
+    }),
     defineField({ name: "description", title: "Beschrijving (Engels)", type: "array", of: simpleText }),
     defineField({
       name: "dimensions",

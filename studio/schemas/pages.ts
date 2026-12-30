@@ -47,6 +47,24 @@ export const settings = defineType({
       description: "Studio DSGNN is een handelsnaam van dit bedrijf. Staat in de footer en de voorwaarden.",
       type: "string",
     }),
+    defineField({
+      name: "productBackground",
+      title: "Achtergrond van productfoto's",
+      description:
+        "Eén kleur achter alle Design-producten die op 'Vrijstaande foto's' staan, overal op de site tegelijk. Werkt het mooist met vrijstaande foto's (PNG zonder achtergrond).",
+      type: "string",
+      options: {
+        list: [
+          { title: "Warm grijs", value: "#F2F0EC" },
+          { title: "Zand", value: "#E9E3D9" },
+          { title: "Lichtgrijs", value: "#EEEEEE" },
+          { title: "Wit", value: "#FFFFFF" },
+          { title: "Zwart", value: "#111111" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "#F2F0EC",
+    }),
     defineField({ name: "kvk", title: "KvK-nummer", type: "string" }),
     defineField({ name: "btw", title: "Btw-nummer", type: "string" }),
     defineField({

@@ -45,14 +45,14 @@ if (product.material) specs.push(["Material", product.material]);
       <div class="photos">
         {
           main && (
-            <Pic image={main.image} alt={main.alt} focus={main.focus} eager sizes="(min-width: 1000px) 600px, 92vw" widths={[400, 600, 900, 1200]} />
+            <Pic image={main.image} alt={main.alt} focus={main.focus} cutout={product.cutout} eager sizes="(min-width: 1000px) 600px, 92vw" widths={[400, 600, 900, 1200]} />
           )
         }
         {
           rest.length > 0 && (
             <div class="thumbs">
               {rest.map((p) => (
-                <Pic image={p.image} alt={p.alt} focus={p.focus} ratio="1 / 1" sizes="(min-width: 1000px) 290px, 45vw" widths={[300, 600]} />
+                <Pic image={p.image} alt={p.alt} focus={p.focus} ratio="1 / 1" cutout={product.cutout} sizes="(min-width: 1000px) 290px, 45vw" widths={[300, 600]} />
               ))}
             </div>
           )

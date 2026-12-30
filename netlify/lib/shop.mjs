@@ -16,7 +16,9 @@ const API = "v2025-01-01";
 export const SITE = "https://www.studiodsgnn.com";
 
 export function env(name) {
-  return globalThis.Netlify?.env.get(name) ?? process.env[name];
+  // Trimmed: a space pasted along with a value in Netlify must not break anything.
+  const value = globalThis.Netlify?.env.get(name) ?? process.env[name];
+  return typeof value === "string" ? value.trim() || undefined : value;
 }
 
 function sanityBase() {

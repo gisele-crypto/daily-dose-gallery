@@ -58,6 +58,7 @@ export async function mollie(path, init = {}) {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Mollie ${path} failed (${res.status}): ${data.detail ?? ""}`);
   return data;
 }

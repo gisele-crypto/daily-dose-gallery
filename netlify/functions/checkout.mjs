@@ -24,6 +24,16 @@ function back(path, reason) {
   return Response.redirect(`${SITE}${path}?checkout=${reason}#buy`, 303);
 }
 
+/** The path of the page the form was sent from, or "/" when unknown. */
+function refererPath(req) {
+  try {
+    const path = new URL(req.headers.get("referer") ?? "").pathname;
+    return /^\/(art|design)\/[a-z0-9-]+\/$/.test(path) ? path : "/";
+  } catch {
+    return "/";
+  }
+}
+
 export default async function handler(req) {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
 
@@ -39,10 +49,17 @@ export default async function handler(req) {
   const type = TYPES[kind];
   if (!type || !ID.test(id) || id.startsWith("drafts.")) return new Response("Bad request", { status: 400 });
 
-  const item = await sanityQuery(
-    `*[_id == $id && _type == $type][0]{ _id, title, price, shippingCost, status, stock, "slug": slug.current }`,
-    { id, type },
-  ).catch(() => undefined);
+  let item;
+  try {
+    item = await sanityQuery(
+      `*[_id == $id && _type == $type][0]{ _id, title, price, shippingCost, status, stock, "slug": slug.current }`,
+      { id, type },
+    );
+  } catch (error) {
+    // Sanity not reachable or not configured: back to the page the buyer came from.
+    console.error("[checkout]", error.message);
+    return back(refererPath(req), "error");
+  }
   if (!item?.slug) return Response.redirect(`${SITE}/`, 303);
   const page = kind === "artwork" ? `/art/${item.slug}/` : `/design/${item.slug}/`;
 

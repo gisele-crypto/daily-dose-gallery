@@ -23,6 +23,8 @@ export default async function handler(req) {
 
   try {
     const payment = await mollie(`payments/${paymentId}`);
+    // Unknown payment id: nothing to do (Mollie itself only sends real ones).
+    if (!payment) return ok();
     const orderId = payment.metadata?.orderId;
     if (!orderId || !/^[a-f0-9-]{36}$/.test(orderId)) return ok();
 

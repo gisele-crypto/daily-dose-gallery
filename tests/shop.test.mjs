@@ -114,6 +114,24 @@ test("missing terms or bad email is rejected; bots are ignored", async () => {
   assert.equal(mutations().length, 0);
 });
 
+test("when Sanity is down the buyer goes back to the page with an error", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) =>
+    new URL(url).hostname === "proj.api.sanity.io" ? new Response("down", { status: 503 }) : realFetch(url, init);
+  const req = form();
+  req.headers.set("referer", "https://www.studiodsgnn.com/art/school/");
+  const res = await checkout(req);
+  assert.equal(res.headers.get("location"), "https://www.studiodsgnn.com/art/school/?checkout=error#buy");
+});
+
+test("webhook: an unknown payment id is answered with 200", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) =>
+    new URL(url).hostname === "api.mollie.com" ? new Response("{}", { status: 404 }) : realFetch(url, init);
+  assert.equal((await hook("tr_unknown1")).status, 200);
+  assert.equal(mutations().length, 0);
+});
+
 test("bad ids are refused", async () => {
   assert.equal((await checkout(form({ id: "drafts.artwork-school" }))).status, 400);
   assert.equal((await checkout(form({ kind: "order" }))).status, 400);

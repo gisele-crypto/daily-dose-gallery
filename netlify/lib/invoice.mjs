@@ -84,6 +84,7 @@ export function renderInvoice({ order, studio, number, test }) {
   const first = String(order.name ?? "").split(" ")[0];
   const pickup = !order.address;
 
+  const nw = (t) => `<span style="white-space:nowrap">${t}</span>`;
   const label = (t) =>
     `<div style="font:600 11px/1.4 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#555555;margin:0 0 6px">${t}</div>`;
   const p = (t, extra = "") =>
@@ -97,40 +98,40 @@ export function renderInvoice({ order, studio, number, test }) {
 <body style="margin:0;padding:0;background:#f2f0ec">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f0ec"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff">
-${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:600 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Test payment — not a real invoice</td></tr>` : ""}
-<tr><td style="padding:36px 32px 28px;border-bottom:1px solid #111111">
+${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 28px;font:600 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Test payment — not a real invoice</td></tr>` : ""}
+<tr><td style="padding:36px 28px 28px;border-bottom:1px solid #111111">
   <a href="${SITE}/"><img src="${SITE}/email/logo.png" width="180" alt="Studio DSGNN — Art · Interior · Design" style="display:block;border:0;width:180px;height:auto"></a>
 </td></tr>
-<tr><td style="padding:36px 32px 8px">
-  <h1 style="margin:0 0 18px;font:800 34px/1.05 'Archivo','Arial Black',Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#111111">Thank you${first ? `, ${esc(first)}` : ""}</h1>
-  ${p(`Your payment has been received. Your invoice for <strong>${esc(order.itemTitle)}</strong> is below and attached as a PDF.`)}
+<tr><td style="padding:36px 28px 8px">
+  <h1 style="margin:0 0 18px;font:800 30px/1.1 'Archivo','Arial Black',Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#111111">Thank you${first ? `, ${esc(first)}` : ""}</h1>
+  ${p(`We have received your payment for <strong>${esc(order.itemTitle)}</strong>. Your invoice is below and attached as a PDF.`)}
   ${p(
     pickup
-      ? `Your order is ready for pick-up at our studio in Blaricum. We will contact you to arrange a moment.`
+      ? `We will contact you to arrange the pick-up at our studio in Blaricum.`
       : `We will contact you to arrange the delivery.`,
-    "margin-top:10px",
+    "margin-top:12px",
   )}
 </td></tr>
-<tr><td style="padding:28px 32px 0">
+<tr><td style="padding:28px 28px 0">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-    <td valign="top" width="50%" style="padding:0 12px 20px 0">${label("Invoice")}${p(esc(number))}</td>
-    <td valign="top" width="50%" style="padding:0 0 20px 12px">${label("Date")}${p(esc(date(paid)))}</td>
+    <td valign="top" width="50%" style="padding:0 8px 22px 0">${label("Invoice")}${p(nw(esc(number)))}</td>
+    <td valign="top" width="50%" style="padding:0 0 22px 8px">${label("Date")}${p(nw(esc(date(paid))))}</td>
   </tr><tr>
-    <td valign="top" width="50%" style="padding:0 12px 20px 0">${label("Billed to")}${p(
-      [order.name, order.address, order.email].filter(Boolean).map(esc).join("<br>"),
+    <td valign="top" width="50%" style="padding:0 8px 22px 0">${label("Billed to")}${p(
+      [order.name, order.address, order.email].filter(Boolean).map((t) => nw(esc(t))).join("<br>"),
     )}</td>
-    <td valign="top" width="50%" style="padding:0 0 20px 12px">${label("From")}${p(
+    <td valign="top" width="50%" style="padding:0 0 22px 8px">${label("From")}${p(
       [
-        esc(studio.name),
-        esc(studio.street),
-        esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim()),
+        nw(esc(studio.name)),
+        nw(esc(studio.street)),
+        nw(esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim())),
       ]
         .filter(Boolean)
         .join("<br>"),
     )}</td>
   </tr></table>
 </td></tr>
-<tr><td style="padding:8px 32px 0">
+<tr><td style="padding:8px 28px 0">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #111111">
     ${lines.map((l) => row(esc(l.label), eur(l.amount))).join("")}
     ${row(`<span style="color:#555555">Subtotal excl. VAT</span>`, `<span style="color:#555555">${eur(excl)}</span>`)}
@@ -139,9 +140,10 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
   </table>
   ${p(`Paid on ${esc(date(paid))} via Mollie.`, "font-size:13px;color:#555555;margin-top:12px")}
 </td></tr>
-<tr><td style="padding:36px 32px 40px">
+<tr><td style="padding:28px 28px 36px">
   ${p(
-    `Questions about your order? Simply reply to this e-mail or write to <a href="mailto:${esc(studio.email)}" style="color:#111111;font-weight:600;text-decoration:underline">${esc(studio.email)}</a>.`,
+    `Questions? Reply to this e-mail or write to <a href="mailto:${esc(studio.email)}" style="color:#111111;text-decoration:underline">${esc(studio.email)}</a>.`,
+    "font-size:14px;color:#555555",
   )}
 </td></tr>
 <tr><td align="center" style="padding:28px 24px;background:#111111;text-align:center">

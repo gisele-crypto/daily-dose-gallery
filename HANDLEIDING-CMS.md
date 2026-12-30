@@ -30,7 +30,7 @@ Na een online betaling wordt het werk **vanzelf Verkocht**. Verkoop je een werk 
 ## Een designproduct toevoegen
 
 1. **Designproducten** → potlood-icoon.
-2. **Naam**, **Webadres** (Generate), eventueel **Ontwerper/merk**, **Foto's** (met korte Engelse beschrijving), **Beschrijving**, **Details** (bijv. afmetingen, materiaal).
+2. **Naam**, **Webadres** (Generate), eventueel **Ontwerper/merk**, **Foto's** (met korte Engelse beschrijving), **Beschrijving**, **Afmetingen**, **Kleur** en **Materiaal** (elk optioneel; ze staan als nette lijst op de productpagina) en eventueel **Overige details**.
 3. **Prijs**, **Aantal op voorraad** (hoeveel je er hebt) en eventueel **Bezorgkosten**.
 4. **Tonen op de homepage** (maximaal 4). **Publish**.
 

@@ -83,6 +83,9 @@ export interface Product {
   maker?: string | undefined;
   photos: Photo[];
   descriptionHtml: string;
+  dimensions?: string | undefined;
+  color?: string | undefined;
+  material?: string | undefined;
   details: string[];
   price?: number | undefined;
   stock: number;

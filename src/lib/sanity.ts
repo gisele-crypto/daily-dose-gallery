@@ -47,7 +47,7 @@ const query = `{
     "image": image${imageFields}
   },
   "products": *[_type == "product" && defined(slug.current) && count(images) > 0 && !(_id in path("drafts.**"))]{
-    _id, title, "slug": slug.current, maker, description, details, price, stock, shippingCost,
+    _id, title, "slug": slug.current, maker, description, dimensions, color, material, details, price, stock, shippingCost,
     featuredOnHome, order,
     "images": images[defined(asset)]${imageFields}
   },
@@ -141,6 +141,9 @@ export async function sanityContent(local: Content): Promise<Content> {
     maker: p.maker || undefined,
     photos: (p.images ?? []).map((i: Raw) => photo(i, p.title)).filter(Boolean),
     descriptionHtml: p.description ? toHTML(p.description) : "",
+    dimensions: p.dimensions || undefined,
+    color: p.color || undefined,
+    material: p.material || undefined,
     details: p.details ?? [],
     price: p.price ?? undefined,
     stock: p.stock ?? 0,

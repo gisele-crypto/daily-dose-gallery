@@ -22,6 +22,10 @@ const text = stripHtml(product.descriptionHtml);
 const canBuy = productBuyable(product);
 const [main, ...rest] = product.photos;
 const more = content.products.filter((p) => p.slug !== product.slug && p.stock > 0).slice(0, 4);
+const specs: [string, string][] = [];
+if (product.dimensions) specs.push(["Dimensions", product.dimensions]);
+if (product.color) specs.push(["Colour", product.color]);
+if (product.material) specs.push(["Material", product.material]);
 ---
 
 <Base
@@ -59,6 +63,18 @@ const more = content.products.filter((p) => p.slug !== product.slug && p.stock >
         {product.maker && <p class="muted">{product.maker}</p>}
         <p class="price">{productPriceLabel(product)}</p>
         {product.descriptionHtml && <div class="prose" set:html={product.descriptionHtml} />}
+        {
+          specs.length > 0 && (
+            <dl class="specs">
+              {specs.map(([label, value]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
         {
           product.details.length > 0 && (
             <ul class="details">
@@ -123,6 +139,25 @@ const more = content.products.filter((p) => p.slug !== product.slug && p.stock >
   .price {
     font-size: 22px;
     font-weight: 600;
+  }
+  .specs {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .specs div {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .specs dt {
+    font-weight: 600;
+  }
+  .specs dd {
+    margin: 0;
+    color: var(--body);
+    text-align: right;
   }
   .details {
     margin: 0;

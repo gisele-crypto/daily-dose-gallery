@@ -102,6 +102,11 @@ export async function productJsonLd(p: Product, description: string) {
     url,
     description,
     ...(p.maker ? { brand: { "@type": "Brand", name: p.maker } } : {}),
+    ...(p.color ? { color: p.color } : {}),
+    ...(p.material ? { material: p.material } : {}),
+    ...(p.dimensions
+      ? { additionalProperty: [{ "@type": "PropertyValue", name: "Dimensions", value: p.dimensions }] }
+      : {}),
     ...(first ? { image: await shareImageUrl(first.image) } : {}),
     offers: offer(p.price, p.stock > 0, url),
   };

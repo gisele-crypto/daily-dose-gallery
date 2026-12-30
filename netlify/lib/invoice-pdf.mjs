@@ -118,16 +118,47 @@ export function renderInvoicePdf({ order, studio, number, test }) {
 
   // Footer: black band like the website.
   doc.rect(0, H - 84, W, 84).fill(BLACK);
-  // First line: bold site name + the rest, centred together (measured by hand,
-  // since pdfkit cannot centre a line that mixes fonts).
-  const site = "studiodsgnn.com";
-  const rest = `   ·   ${studio.email ?? ""}   ·   ${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`;
-  const siteW = doc.font("semi").fontSize(8.5).widthOfString(site);
-  const restW = doc.font("text").fontSize(8.5).widthOfString(rest);
-  const x0 = (W - siteW - restW) / 2;
-  doc.font("semi").fillColor("#ffffff").text(site, x0, H - 56, { width: siteW + 2, lineBreak: false, link: `${SITE}/` });
-  doc.font("text").fillColor("#cccccc").text(rest, x0 + siteW, H - 56, { width: restW + 2, lineBreak: false });
-  doc.font("text").fontSize(8.5).fillColor("#cccccc").text(legal(studio), L, H - 40, { width: R - L, align: "center" });
+  // As much as fits on the first line, the rest centred below it.
+  const SEP = "   ·   ";
+  const parts = [
+    "studiodsgnn.com",
+    studio.email,
+    `${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`,
+    studio.legalName ? `${studio.name} is part of ${studio.legalName}` : "",
+    studio.kvk ? `KvK ${studio.kvk}` : "",
+    studio.btw ? `VAT ${studio.btw}` : "",
+  ].filter(Boolean);
+  doc.fontSize(8.5);
+  const width = (t, i) => doc.font(i === 0 ? "semi" : "text").widthOfString(t);
+  const sepW = doc.font("text").widthOfString(SEP);
+  const max = R - L;
+  const rows = [[]];
+  let used = 0;
+  parts.forEach((t, i) => {
+    const w = width(t, i) + (rows.at(-1).length ? sepW : 0);
+    if (rows.at(-1).length && used + w > max) {
+      rows.push([]);
+      used = 0;
+    }
+    rows.at(-1).push(i);
+    used += width(t, i) + (rows.at(-1).length > 1 ? sepW : 0);
+  });
+  const top = H - 42 - (rows.length - 1) * 8;
+  rows.forEach((row, r) => {
+    const total = row.reduce((sum, i, k) => sum + width(parts[i], i) + (k ? sepW : 0), 0);
+    let x = (W - total) / 2;
+    const y = top + r * 16;
+    row.forEach((i, k) => {
+      if (k) {
+        doc.font("text").fillColor("#777777").text(SEP, x, y, { width: sepW + 1, lineBreak: false });
+        x += sepW;
+      }
+      const w = width(parts[i], i);
+      doc.font(i === 0 ? "semi" : "text").fillColor(i === 0 ? "#ffffff" : "#cccccc")
+        .text(parts[i], x, y, { width: w + 1, lineBreak: false, ...(i === 0 ? { link: `${SITE}/` } : {}) });
+      x += w;
+    });
+  });
 
   doc.end();
   return new Promise((resolve, reject) => {

@@ -58,22 +58,21 @@ export function invoiceLines(order) {
 
 /** Black footer band: short lines, each part kept whole so it never breaks mid-phrase. */
 function footer(studio) {
-  const seg = (t) => `<span style="white-space:nowrap">${t}</span>`;
-  const dot = ` <span style="color:#777777">&nbsp;·&nbsp;</span> `;
+  // Each part is a little block with space either side: no separator dots,
+  // so nothing dangles at the end of a line when the mail app wraps.
+  const seg = (t) => `<span style="display:inline-block;white-space:nowrap;margin:0 9px">${t}</span>`;
   const link = (href, t, bold = false) =>
     `<a href="${href}" style="color:#ffffff;text-decoration:none;${bold ? "font-weight:600;" : ""}">${t}</a>`;
-  const lines = [
-    [seg(link(`${SITE}/`, "studiodsgnn.com", true)), seg(link(`mailto:${esc(studio.email)}`, esc(studio.email)))].join(dot),
-    [seg(esc(studio.street)), seg(esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim()))].join(dot),
+  // One centred paragraph: the mail app fills the first line, the rest wraps centred below.
+  const parts = [
+    seg(link(`${SITE}/`, "studiodsgnn.com", true)),
+    seg(link(`mailto:${esc(studio.email)}`, esc(studio.email))),
+    seg(esc(`${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`)),
     studio.legalName ? seg(`${esc(studio.name)} is part of ${esc(studio.legalName)}`) : "",
-    [studio.kvk ? seg(`KvK ${esc(studio.kvk)}`) : "", studio.btw ? seg(`VAT ${esc(studio.btw)}`) : ""].filter(Boolean).join(dot),
+    studio.kvk ? seg(`KvK ${esc(studio.kvk)}`) : "",
+    studio.btw ? seg(`VAT ${esc(studio.btw)}`) : "",
   ].filter(Boolean);
-  return lines
-    .map(
-      (l) =>
-        `<div style="font:400 12px/1.9 'Inter Tight',Helvetica,Arial,sans-serif;color:#bbbbbb;text-align:center">${l}</div>`,
-    )
-    .join("");
+  return `<div style="font:400 12px/1.9 'Inter Tight',Helvetica,Arial,sans-serif;color:#bbbbbb;text-align:center">${parts.join(" ")}</div>`;
 }
 
 export function renderInvoice({ order, studio, number, test }) {

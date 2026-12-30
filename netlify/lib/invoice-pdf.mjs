@@ -119,7 +119,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   // Footer: black band like the website.
   doc.rect(0, H - 84, W, 84).fill(BLACK);
   // As much as fits on the first line, the rest centred below it.
-  const SEP = "   ·   ";
+  const SEP = "        "; // just space between the parts, as in the e-mail
   const parts = [
     "studiodsgnn.com",
     studio.email,
@@ -129,7 +129,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
     studio.btw ? `VAT ${studio.btw}` : "",
   ].filter(Boolean);
   doc.fontSize(8.5);
-  const width = (t, i) => doc.font(i === 0 ? "semi" : "text").widthOfString(t);
+  const width = (t) => doc.font("text").widthOfString(t);
   const sepW = doc.font("text").widthOfString(SEP);
   const max = R - L;
   const rows = [[]];
@@ -150,11 +150,10 @@ export function renderInvoicePdf({ order, studio, number, test }) {
     const y = top + r * 16;
     row.forEach((i, k) => {
       if (k) {
-        doc.font("text").fillColor("#777777").text(SEP, x, y, { width: sepW + 1, lineBreak: false });
         x += sepW;
       }
       const w = width(parts[i], i);
-      doc.font(i === 0 ? "semi" : "text").fillColor(i === 0 ? "#ffffff" : "#cccccc")
+      doc.font("text").fillColor(i === 0 ? "#ffffff" : "#cccccc")
         .text(parts[i], x, y, { width: w + 1, lineBreak: false, ...(i === 0 ? { link: `${SITE}/` } : {}) });
       x += w;
     });

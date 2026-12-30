@@ -124,14 +124,17 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
     <a href="mailto:${esc(studio.email)}" style="display:inline-block;padding:14px 26px;font:600 12px/1 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffffff;text-decoration:none">Questions? Mail us</a>
   </td></tr></table>
 </td></tr>
-<tr><td style="padding:24px 32px 32px;background:#111111">
+<tr><td align="center" style="padding:24px 32px 32px;background:#111111;text-align:center">
   ${p(
-    `<a href="${SITE}/" style="color:#ffffff;text-decoration:none;font-weight:600">studiodsgnn.com</a> &nbsp;·&nbsp; ${esc(studio.email)}<br>${esc(studio.street)}, ${esc(studio.postalCode)} ${esc(studio.city)}<br>${esc(
-      [studio.legalName ? `${studio.name} is part of ${studio.legalName}` : "", studio.kvk ? `KvK ${studio.kvk}` : "", studio.btw ? `VAT ${studio.btw}` : ""]
-        .filter(Boolean)
-        .join(" · "),
-    )}`,
-    "font-size:13px;color:#cccccc",
+    [
+      `<a href="${SITE}/" style="color:#ffffff;text-decoration:none;font-weight:600">studiodsgnn.com</a> &nbsp;·&nbsp; ${esc(studio.email)}`,
+      `${esc(studio.street)}, ${esc(studio.postalCode)} ${esc(studio.city)}`,
+      studio.legalName ? `${esc(studio.name)} is part of ${esc(studio.legalName)}` : "",
+      [studio.kvk ? `KvK ${esc(studio.kvk)}` : "", studio.btw ? `VAT ${esc(studio.btw)}` : ""].filter(Boolean).join(" &nbsp;·&nbsp; "),
+    ]
+      .filter(Boolean)
+      .join("<br>"),
+    "font-size:13px;color:#cccccc;text-align:center",
   )}
 </td></tr>
 </table></td></tr></table></body></html>`;

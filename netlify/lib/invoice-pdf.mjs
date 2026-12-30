@@ -118,10 +118,16 @@ export function renderInvoicePdf({ order, studio, number, test }) {
 
   // Footer: black band like the website.
   doc.rect(0, H - 84, W, 84).fill(BLACK);
-  doc.font("semi").fontSize(8.5).fillColor("#ffffff").text("studiodsgnn.com", L, H - 56, { continued: true, link: `${SITE}/` })
-    .font("text").fillColor("#cccccc")
-    .text(`   ·   ${studio.email ?? ""}   ·   ${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`, { link: null });
-  doc.font("text").fontSize(8.5).fillColor("#cccccc").text(legal(studio), L, H - 40);
+  // First line: bold site name + the rest, centred together (measured by hand,
+  // since pdfkit cannot centre a line that mixes fonts).
+  const site = "studiodsgnn.com";
+  const rest = `   ·   ${studio.email ?? ""}   ·   ${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`;
+  const siteW = doc.font("semi").fontSize(8.5).widthOfString(site);
+  const restW = doc.font("text").fontSize(8.5).widthOfString(rest);
+  const x0 = (W - siteW - restW) / 2;
+  doc.font("semi").fillColor("#ffffff").text(site, x0, H - 56, { width: siteW + 2, lineBreak: false, link: `${SITE}/` });
+  doc.font("text").fillColor("#cccccc").text(rest, x0 + siteW, H - 56, { width: restW + 2, lineBreak: false });
+  doc.font("text").fontSize(8.5).fillColor("#cccccc").text(legal(studio), L, H - 40, { width: R - L, align: "center" });
 
   doc.end();
   return new Promise((resolve, reject) => {

@@ -1,9 +1,22 @@
-import { defineConfig } from "sanity";
+import { createElement, Fragment } from "react";
+import { defineConfig, type LayoutProps } from "sanity";
 import { structureTool } from "sanity/structure";
 import { nlNLLocale } from "@sanity/locale-nl-nl";
 import { schemaTypes, singletons } from "./studio/schemas";
 
 const singletonTypes = new Set(singletons.map((s) => s.type));
+
+/**
+ * Keeps a free strip at the bottom of the screen, so the Netlify badge
+ * (bottom right, on the free plan) never covers the Publish button.
+ */
+const BOTTOM_STRIP = `
+  html, body { background: #f2f2f2; }
+  #sanity { height: calc(100vh - 64px) !important; height: calc(100dvh - 64px) !important; }
+`;
+function Layout(props: LayoutProps) {
+  return createElement(Fragment, null, createElement("style", null, BOTTOM_STRIP), props.renderDefault(props));
+}
 
 export default defineConfig({
   name: "studio-dsgnn",
@@ -11,6 +24,7 @@ export default defineConfig({
   basePath: "/cms",
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? "missing-project-id",
   dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
+  studio: { components: { layout: Layout } },
   plugins: [
     nlNLLocale(),
     structureTool({

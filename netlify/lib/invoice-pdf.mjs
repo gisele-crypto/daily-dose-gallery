@@ -117,13 +117,9 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   doc.font("display").fontSize(16).fillColor(BLACK).text("THANK YOU FOR YOUR PURCHASE", L, y + 60);
 
   // Footer: black band like the website.
-  // A black box within the page margins, like the footer block in the e-mail.
-  const boxH = 72;
-  const boxY = H - 56 - boxH;
-  doc.rect(L, boxY, R - L, boxH).fill(BLACK);
-  // As much as fits on the first line, the rest centred below it.
-  const SEP = "        "; // just space between the parts, as in the e-mail
-  const parts = [
+  // A black box within the page margins, like the footer block in the e-mail:
+  // the details one below the other, aligned left.
+  const footerLines = [
     "studiodsgnn.com",
     studio.email,
     `${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`,
@@ -131,35 +127,14 @@ export function renderInvoicePdf({ order, studio, number, test }) {
     studio.kvk ? `KvK ${studio.kvk}` : "",
     studio.btw ? `VAT ${studio.btw}` : "",
   ].filter(Boolean);
-  doc.fontSize(8.5);
-  const width = (t) => doc.font("text").widthOfString(t);
-  const sepW = doc.font("text").widthOfString(SEP);
-  const max = R - L - 40;
-  const rows = [[]];
-  let used = 0;
-  parts.forEach((t, i) => {
-    const w = width(t, i) + (rows.at(-1).length ? sepW : 0);
-    if (rows.at(-1).length && used + w > max) {
-      rows.push([]);
-      used = 0;
-    }
-    rows.at(-1).push(i);
-    used += width(t, i) + (rows.at(-1).length > 1 ? sepW : 0);
-  });
-  const top = boxY + boxH / 2 - 5 - (rows.length - 1) * 8;
-  rows.forEach((row, r) => {
-    const total = row.reduce((sum, i, k) => sum + width(parts[i], i) + (k ? sepW : 0), 0);
-    let x = (W - total) / 2;
-    const y = top + r * 16;
-    row.forEach((i, k) => {
-      if (k) {
-        x += sepW;
-      }
-      const w = width(parts[i], i);
-      doc.font("text").fillColor("#ffffff")
-        .text(parts[i], x, y, { width: w + 1, lineBreak: false, ...(i === 0 ? { link: `${SITE}/` } : {}) });
-      x += w;
-    });
+  const lineH = 13;
+  const pad = 20;
+  const boxH = pad * 2 + footerLines.length * lineH - 3;
+  const boxY = H - 56 - boxH;
+  doc.rect(L, boxY, R - L, boxH).fill(BLACK);
+  footerLines.forEach((t, i) => {
+    doc.font("text").fontSize(8.5).fillColor("#ffffff")
+      .text(t, L + 24, boxY + pad + i * lineH, { lineBreak: false, ...(i === 0 ? { width: 200, link: `${SITE}/` } : {}) });
   });
 
   doc.end();

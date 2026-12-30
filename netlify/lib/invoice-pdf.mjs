@@ -109,7 +109,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   row("Total paid", eur(order.amount), { font: "bold", size: 12 });
 
   doc.font("text").fontSize(8.5).fillColor(MUTED)
-    .text(`Paid on ${date(paid)} via Mollie${order.paymentId ? ` (${order.paymentId})` : ""}. ${order.delivery ?? ""}.`, L, y + 14, {
+    .text(`Paid on ${date(paid)} via Mollie. ${order.delivery ?? ""}.`, L, y + 14, {
       width: R - L,
     });
 

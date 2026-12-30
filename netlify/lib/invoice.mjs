@@ -56,6 +56,26 @@ export function invoiceLines(order) {
   return lines;
 }
 
+/** Black footer band: short lines, each part kept whole so it never breaks mid-phrase. */
+function footer(studio) {
+  const seg = (t) => `<span style="white-space:nowrap">${t}</span>`;
+  const dot = ` <span style="color:#777777">&nbsp;·&nbsp;</span> `;
+  const link = (href, t, bold = false) =>
+    `<a href="${href}" style="color:#ffffff;text-decoration:none;${bold ? "font-weight:600;" : ""}">${t}</a>`;
+  const lines = [
+    [seg(link(`${SITE}/`, "studiodsgnn.com", true)), seg(link(`mailto:${esc(studio.email)}`, esc(studio.email)))].join(dot),
+    [seg(esc(studio.street)), seg(esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim()))].join(dot),
+    studio.legalName ? seg(`${esc(studio.name)} is part of ${esc(studio.legalName)}`) : "",
+    [studio.kvk ? seg(`KvK ${esc(studio.kvk)}`) : "", studio.btw ? seg(`VAT ${esc(studio.btw)}`) : ""].filter(Boolean).join(dot),
+  ].filter(Boolean);
+  return lines
+    .map(
+      (l) =>
+        `<div style="font:400 12px/1.9 'Inter Tight',Helvetica,Arial,sans-serif;color:#bbbbbb;text-align:center">${l}</div>`,
+    )
+    .join("");
+}
+
 export function renderInvoice({ order, studio, number, test }) {
   const rate = Number(env("VAT_RATE") ?? 21);
   const lines = invoiceLines(order);
@@ -86,7 +106,7 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
   ${p(`Your payment has been received. Your invoice for <strong>${esc(order.itemTitle)}</strong> is below and attached as a PDF.`)}
   ${p(
     pickup
-      ? `Your piece is ready for pick-up at our studio in Blaricum. We will contact you to arrange a moment.`
+      ? `Your order is ready for pick-up at our studio in Blaricum. We will contact you to arrange a moment.`
       : `We will contact you to arrange the delivery.`,
     "margin-top:10px",
   )}
@@ -117,25 +137,15 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
     ${row(`<span style="color:#555555">VAT ${rate}%</span>`, `<span style="color:#555555">${eur(vatAmount)}</span>`)}
     ${row("Total paid", eur(order.amount), true)}
   </table>
-  ${p(`Paid on ${esc(date(paid))} via Mollie${order.paymentId ? ` (${esc(order.paymentId)})` : ""}.`, "font-size:13px;color:#555555;margin-top:12px")}
+  ${p(`Paid on ${esc(date(paid))} via Mollie.`, "font-size:13px;color:#555555;margin-top:12px")}
 </td></tr>
-<tr><td style="padding:36px 32px">
-  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#111111">
-    <a href="mailto:${esc(studio.email)}" style="display:inline-block;padding:14px 26px;font:600 12px/1 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffffff;text-decoration:none">Questions? Mail us</a>
-  </td></tr></table>
-</td></tr>
-<tr><td align="center" style="padding:24px 32px 32px;background:#111111;text-align:center">
+<tr><td style="padding:36px 32px 40px">
   ${p(
-    [
-      `<a href="${SITE}/" style="color:#ffffff;text-decoration:none;font-weight:600">studiodsgnn.com</a> &nbsp;·&nbsp; ${esc(studio.email)}`,
-      `${esc(studio.street)}, ${esc(studio.postalCode)} ${esc(studio.city)}`,
-      studio.legalName ? `${esc(studio.name)} is part of ${esc(studio.legalName)}` : "",
-      [studio.kvk ? `KvK ${esc(studio.kvk)}` : "", studio.btw ? `VAT ${esc(studio.btw)}` : ""].filter(Boolean).join(" &nbsp;·&nbsp; "),
-    ]
-      .filter(Boolean)
-      .join("<br>"),
-    "font-size:13px;color:#cccccc;text-align:center",
+    `Questions about your order? Simply reply to this e-mail or write to <a href="mailto:${esc(studio.email)}" style="color:#111111;font-weight:600;text-decoration:underline">${esc(studio.email)}</a>.`,
   )}
+</td></tr>
+<tr><td align="center" style="padding:28px 24px;background:#111111;text-align:center">
+  ${footer(studio)}
 </td></tr>
 </table></td></tr></table></body></html>`;
 

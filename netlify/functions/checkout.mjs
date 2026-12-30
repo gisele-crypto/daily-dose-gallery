@@ -111,6 +111,8 @@ export default async function handler(req) {
           itemType: kind,
           itemId: id,
           amount,
+          itemPrice: price,
+          shipping: delivery === "delivery" ? item.shippingCost : 0,
           delivery: delivery === "delivery" ? "Delivery" : "Pick-up in Blaricum",
           name,
           email,

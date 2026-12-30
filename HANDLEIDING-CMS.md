@@ -75,3 +75,9 @@ Lees de vertaling even na en klik dan op **Publiceren**.
 
 Dit werkt met DeepL. De sleutel staat in Netlify als `DEEPL_API_KEY`. Het gratis pakket geeft eenmalig 1 miljoen tekens: genoeg voor honderden producten.
 
+
+## Factuur per e-mail
+
+Na elke betaling krijgt de klant automatisch een factuur in de stijl van de site, met een kopie naar hello@studiodsgnn.com. Het factuurnummer loopt per jaar door (2027-0001, 2027-0002 …) en staat bij de bestelling in het CMS. Testbetalingen krijgen een nummer met TEST ervoor en tellen niet mee.
+
+De mail gaat via de mailbox hello@studiodsgnn.com. Daarvoor staan in Netlify (Environment variables): `SMTP_HOST` (mailserver), `SMTP_PASSWORD` (wachtwoord van de mailbox, als geheim) en eventueel `SMTP_PORT` (standaard 465). Prijzen zijn inclusief 21% btw; een ander tarief zet je met `VAT_RATE`.

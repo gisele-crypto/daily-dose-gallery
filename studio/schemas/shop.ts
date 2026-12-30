@@ -224,6 +224,8 @@ export const order = defineType({
     defineField({ name: "paymentId", title: "Mollie-betaling", type: "string", readOnly: true }),
     defineField({ name: "createdAt", title: "Besteld op", type: "datetime", readOnly: true }),
     defineField({ name: "paidAt", title: "Betaald op", type: "datetime", readOnly: true }),
+    defineField({ name: "invoiceNumber", title: "Factuurnummer", type: "string", readOnly: true }),
+    defineField({ name: "mailedAt", title: "Factuur gemaild op", type: "datetime", readOnly: true }),
   ],
   orderings: [{ title: "Nieuwste eerst", name: "created", by: [{ field: "createdAt", direction: "desc" }] }],
   preview: {

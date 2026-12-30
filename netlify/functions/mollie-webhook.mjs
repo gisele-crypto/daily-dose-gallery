@@ -4,9 +4,12 @@
  * Mollie itself, so a fake call cannot mark anything as paid.
  *
  * Paid: the order becomes "paid", a painting becomes "sold", a design
- * piece's stock goes down by one, and (optionally) the site is rebuilt.
+ * piece's stock goes down by one, the buyer gets the invoice by e-mail
+ * and (optionally) the site is rebuilt. Safe to call again: nothing
+ * happens twice, and a mail that failed is sent on the next call.
  */
 import { env, mollie, orderStatus, sanityMutate, sanityQuery } from "../lib/shop.mjs";
+import { mailConfigured, sendInvoice } from "../lib/invoice.mjs";
 
 const ok = () => new Response("ok", { status: 200 });
 
@@ -28,22 +31,28 @@ export default async function handler(req) {
     const orderId = payment.metadata?.orderId;
     if (!orderId || !/^[a-f0-9-]{36}$/.test(orderId)) return ok();
 
-    const order = await sanityQuery(`*[_id == $id][0]{ status, itemId, itemType, paymentId }`, {
+    const order = await sanityQuery(`*[_id == $id][0]{ status, itemId, itemType, paymentId, mailedAt }`, {
       id: `orders.${orderId}`,
     });
     if (!order || order.paymentId !== payment.id) return ok();
 
     const status = orderStatus(payment.status);
     // Never undo a payment, and leave orders the studio already handled alone.
-    if (order.status === "paid" || order.status === "done" || order.status === status) return ok();
+    const settled = order.status === "paid" || order.status === "done";
+    if (!settled && order.status !== status) {
+      const set = { status, ...(status === "paid" ? { paidAt: payment.paidAt ?? new Date().toISOString() } : {}) };
+      await sanityMutate([{ patch: { id: `orders.${orderId}`, set } }]);
 
-    const set = { status, ...(status === "paid" ? { paidAt: payment.paidAt ?? new Date().toISOString() } : {}) };
-    await sanityMutate([{ patch: { id: `orders.${orderId}`, set } }]);
+      if (status === "paid") {
+        await markSold(order.itemId, order.itemType);
+        const hook = env("BUILD_HOOK_URL");
+        if (hook) await fetch(hook, { method: "POST" }).catch(() => undefined);
+      }
+    }
 
-    if (status === "paid") {
-      await markSold(order.itemId, order.itemType);
-      const hook = env("BUILD_HOOK_URL");
-      if (hook) await fetch(hook, { method: "POST" }).catch(() => undefined);
+    const isPaid = order.status === "paid" || (!settled && status === "paid");
+    if (isPaid && !order.mailedAt && mailConfigured()) {
+      await sendInvoice(orderId, { test: payment.mode === "test" });
     }
   } catch (error) {
     console.error("[mollie-webhook]", error.message);

@@ -39,9 +39,9 @@ export async function sanityQuery(query, params = {}) {
   return (await res.json()).result;
 }
 
-export async function sanityMutate(mutations) {
+export async function sanityMutate(mutations, { returnDocuments = false } = {}) {
   const { url, dataset } = sanityBase();
-  const res = await fetch(`${url}/mutate/${dataset}?returnIds=false&visibility=sync`, {
+  const res = await fetch(`${url}/mutate/${dataset}?returnIds=false&returnDocuments=${returnDocuments}&visibility=sync`, {
     method: "POST",
     headers: sanityHeaders(),
     body: JSON.stringify({ mutations }),

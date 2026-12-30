@@ -235,3 +235,18 @@ test("translate: only CMS members, texts go to DeepL free", async () => {
     delete process.env.DEEPL_API_KEY;
   }
 });
+
+test("invoice: VAT split and lines with delivery", async () => {
+  const { renderInvoice, vat } = await import("../netlify/lib/invoice.mjs");
+  assert.deepEqual(vat(121, 21), { excl: 100, vat: 21 });
+  const { html, subject } = renderInvoice({
+    order: { itemTitle: "Vase <b>", amount: 750, itemPrice: 700, shipping: 50, name: "Ann Buyer", email: "a@b.nl", address: "Street 1", paidAt: "2027-01-02T10:00:00Z" },
+    studio: { name: "Studio DSGNN", legalName: "Rocking Roses", email: "hello@studiodsgnn.com", street: "Meentweg 37 B", postalCode: "1261 XS", city: "Blaricum", kvk: "1", btw: "NL1" },
+    number: "TEST-2027-0001",
+    test: true,
+  });
+  assert.match(html, /Vase &lt;b&gt;/);
+  assert.match(html, /Delivery/);
+  assert.match(html, /€ 50,00/);
+  assert.match(subject, /^\[TEST\]/);
+});

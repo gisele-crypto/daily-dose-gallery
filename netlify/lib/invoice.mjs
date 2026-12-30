@@ -1,0 +1,189 @@
+/**
+ * Invoice e-mail, sent to the buyer (and a copy to the studio) once an
+ * order is paid. Styled like the website: white, black, Archivo/Inter
+ * Tight (with Arial fallbacks, since most mail apps load no web fonts).
+ *
+ * Mail goes out over SMTP from the studio's own mailbox. Netlify variables:
+ *
+ *   SMTP_PASSWORD   password of the mailbox (secret)
+ *   SMTP_HOST       mail server of the mailbox, e.g. from YourHosting
+ *   SMTP_PORT       optional, default 465 (SSL)
+ *   SMTP_USER       optional, default the studio e-mail address
+ *   VAT_RATE        optional, default 21 (prices include VAT)
+ */
+import nodemailer from "nodemailer";
+import { env, SITE, sanityMutate, sanityQuery } from "./shop.mjs";
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const eur = (n) =>
+  "€ " + Number(n).toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const date = (iso) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
+
+export function mailConfigured() {
+  return Boolean(env("SMTP_HOST") && env("SMTP_PASSWORD"));
+}
+
+/** Next invoice number, gapless per year: 2027-0001. Test payments count separately (TEST-2027-0001). */
+export async function nextInvoiceNumber(year, test) {
+  const id = `counters.invoice-${test ? "test-" : ""}${year}`;
+  const res = await sanityMutate(
+    [
+      { createIfNotExists: { _id: id, _type: "counter", last: 0 } },
+      { patch: { id, inc: { last: 1 } } },
+    ],
+    { returnDocuments: true },
+  );
+  const doc = res.results?.find((r) => r.id === id && r.document)?.document;
+  const n = doc?.last ?? (await sanityQuery(`*[_id == $id][0].last`, { id }));
+  return `${test ? "TEST-" : ""}${year}-${String(n).padStart(4, "0")}`;
+}
+
+/** Splits a VAT-inclusive amount. */
+export function vat(total, rate) {
+  const excl = Math.round((total / (1 + rate / 100)) * 100) / 100;
+  return { excl, vat: Math.round((total - excl) * 100) / 100 };
+}
+
+export function invoiceLines(order) {
+  const shipping = typeof order.shipping === "number" ? order.shipping : 0;
+  const price = typeof order.itemPrice === "number" ? order.itemPrice : order.amount - shipping;
+  const lines = [{ label: order.itemTitle, amount: price }];
+  if (shipping > 0) lines.push({ label: "Delivery", amount: shipping });
+  return lines;
+}
+
+export function renderInvoice({ order, studio, number, test }) {
+  const rate = Number(env("VAT_RATE") ?? 21);
+  const lines = invoiceLines(order);
+  const { excl, vat: vatAmount } = vat(order.amount, rate);
+  const paid = order.paidAt ?? new Date().toISOString();
+  const first = String(order.name ?? "").split(" ")[0];
+  const pickup = !order.address;
+
+  const label = (t) =>
+    `<div style="font:600 11px/1.4 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#555555;margin:0 0 6px">${t}</div>`;
+  const p = (t, extra = "") =>
+    `<div style="font:400 15px/1.55 'Inter Tight',Helvetica,Arial,sans-serif;color:#111111;${extra}">${t}</div>`;
+  const row = (l, r, bold = false) =>
+    `<tr><td style="padding:12px 0;border-bottom:1px solid #e4e1db;font:${bold ? 700 : 400} 15px/1.4 'Inter Tight',Helvetica,Arial,sans-serif;color:#111111">${l}</td>` +
+    `<td align="right" style="padding:12px 0;border-bottom:1px solid #e4e1db;font:${bold ? 700 : 400} 15px/1.4 'Inter Tight',Helvetica,Arial,sans-serif;color:#111111;white-space:nowrap">${r}</td></tr>`;
+
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Invoice ${esc(number)}</title></head>
+<body style="margin:0;padding:0;background:#f2f0ec">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f0ec"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff">
+${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:600 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Test payment — not a real invoice</td></tr>` : ""}
+<tr><td style="padding:36px 32px 28px;border-bottom:1px solid #111111">
+  <a href="${SITE}/"><img src="${SITE}/email/logo.png" width="180" alt="Studio DSGNN — Art · Interior · Design" style="display:block;border:0;width:180px;height:auto"></a>
+</td></tr>
+<tr><td style="padding:36px 32px 8px">
+  <h1 style="margin:0 0 18px;font:800 34px/1.05 'Archivo','Arial Black',Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#111111">Thank you${first ? `, ${esc(first)}` : ""}</h1>
+  ${p(`Your payment has been received. Below is your invoice for <strong>${esc(order.itemTitle)}</strong>.`)}
+  ${p(
+    pickup
+      ? `Your piece is ready for pick-up at our studio in Blaricum. We will contact you to arrange a moment.`
+      : `We will contact you to arrange the delivery.`,
+    "margin-top:10px",
+  )}
+</td></tr>
+<tr><td style="padding:28px 32px 0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td valign="top" width="50%" style="padding:0 12px 20px 0">${label("Invoice")}${p(esc(number))}</td>
+    <td valign="top" width="50%" style="padding:0 0 20px 12px">${label("Date")}${p(esc(date(paid)))}</td>
+  </tr><tr>
+    <td valign="top" width="50%" style="padding:0 12px 20px 0">${label("Billed to")}${p(
+      [order.name, order.address, order.email].filter(Boolean).map(esc).join("<br>"),
+    )}</td>
+    <td valign="top" width="50%" style="padding:0 0 20px 12px">${label("From")}${p(
+      [
+        `${esc(studio.legalName ?? studio.name)}${studio.legalName ? ` <span style="color:#555555">(${esc(studio.name)})</span>` : ""}`,
+        esc(studio.street),
+        esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim()),
+        studio.kvk ? `KvK ${esc(studio.kvk)}` : "",
+        studio.btw ? `VAT ${esc(studio.btw)}` : "",
+      ]
+        .filter(Boolean)
+        .join("<br>"),
+    )}</td>
+  </tr></table>
+</td></tr>
+<tr><td style="padding:8px 32px 0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #111111">
+    ${lines.map((l) => row(esc(l.label), eur(l.amount))).join("")}
+    ${row(`<span style="color:#555555">Subtotal excl. VAT</span>`, `<span style="color:#555555">${eur(excl)}</span>`)}
+    ${row(`<span style="color:#555555">VAT ${rate}%</span>`, `<span style="color:#555555">${eur(vatAmount)}</span>`)}
+    ${row("Total paid", eur(order.amount), true)}
+  </table>
+  ${p(`Paid on ${esc(date(paid))} via Mollie${order.paymentId ? ` (${esc(order.paymentId)})` : ""}.`, "font-size:13px;color:#555555;margin-top:12px")}
+</td></tr>
+<tr><td style="padding:36px 32px">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#111111">
+    <a href="mailto:${esc(studio.email)}" style="display:inline-block;padding:14px 26px;font:600 12px/1 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffffff;text-decoration:none">Questions? Mail us</a>
+  </td></tr></table>
+</td></tr>
+<tr><td style="padding:24px 32px 32px;background:#111111">
+  ${p(
+    `<a href="${SITE}/" style="color:#ffffff;text-decoration:none;font-weight:600">studiodsgnn.com</a> &nbsp;·&nbsp; ${esc(studio.email)}<br>${esc(studio.street)}, ${esc(studio.postalCode)} ${esc(studio.city)}`,
+    "font-size:13px;color:#cccccc",
+  )}
+</td></tr>
+</table></td></tr></table></body></html>`;
+
+  const text = [
+    test ? "TEST PAYMENT — NOT A REAL INVOICE\n" : "",
+    `Thank you${first ? `, ${first}` : ""}. Your payment has been received.`,
+    "",
+    `Invoice ${number} — ${date(paid)}`,
+    "",
+    `Billed to: ${[order.name, order.address, order.email].filter(Boolean).join(", ")}`,
+    `From: ${studio.legalName ?? studio.name} (${studio.name}), ${studio.street}, ${studio.postalCode} ${studio.city}` +
+      `${studio.kvk ? `, KvK ${studio.kvk}` : ""}${studio.btw ? `, VAT ${studio.btw}` : ""}`,
+    "",
+    ...lines.map((l) => `${l.label}: ${eur(l.amount)}`),
+    `Subtotal excl. VAT: ${eur(excl)}`,
+    `VAT ${rate}%: ${eur(vatAmount)}`,
+    `Total paid: ${eur(order.amount)}`,
+    "",
+    `Questions? ${studio.email} — ${SITE}`,
+  ].join("\n");
+
+  return { html, text, subject: `${test ? "[TEST] " : ""}Your invoice ${number} — Studio DSGNN` };
+}
+
+/** Numbers, renders and sends the invoice; marks the order as mailed. */
+export async function sendInvoice(orderId, { test = false } = {}) {
+  const order = await sanityQuery(`*[_id == $id][0]`, { id: `orders.${orderId}` });
+  if (!order?.email || order.mailedAt) return false;
+  const studio = (await sanityQuery(`*[_id == "settings"][0]`)) ?? {};
+  const year = new Date(order.paidAt ?? Date.now()).getFullYear();
+  const number = order.invoiceNumber ?? (await nextInvoiceNumber(year, test));
+  if (!order.invoiceNumber) {
+    await sanityMutate([{ patch: { id: `orders.${orderId}`, set: { invoiceNumber: number } } }]);
+  }
+
+  const { html, text, subject } = renderInvoice({ order, studio, number, test });
+  const from = env("SMTP_USER") ?? studio.email ?? "hello@studiodsgnn.com";
+  const port = Number(env("SMTP_PORT") ?? 465);
+  const transport = nodemailer.createTransport({
+    host: env("SMTP_HOST"),
+    port,
+    secure: port === 465,
+    auth: { user: from, pass: env("SMTP_PASSWORD") },
+  });
+  await transport.sendMail({
+    from: { name: "Studio DSGNN", address: from },
+    to: order.email,
+    bcc: studio.email ?? from,
+    replyTo: studio.email ?? from,
+    subject,
+    text,
+    html,
+  });
+  await sanityMutate([{ patch: { id: `orders.${orderId}`, set: { mailedAt: new Date().toISOString() } } }]);
+  return true;
+}

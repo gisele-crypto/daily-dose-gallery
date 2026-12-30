@@ -18,6 +18,7 @@
     "@sanity/client": "^8.15.0",
     "@sanity/locale-nl-nl": "^1.1.40",
     "astro": "^7.4.7",
+    "nodemailer": "^7.0.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanity": "^6.22.0",

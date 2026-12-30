@@ -153,7 +153,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
         x += sepW;
       }
       const w = width(parts[i], i);
-      doc.font("text").fillColor(i === 0 ? "#ffffff" : "#cccccc")
+      doc.font("text").fillColor("#ffffff")
         .text(parts[i], x, y, { width: w + 1, lineBreak: false, ...(i === 0 ? { link: `${SITE}/` } : {}) });
       x += w;
     });

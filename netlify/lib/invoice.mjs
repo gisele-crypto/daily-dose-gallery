@@ -57,21 +57,14 @@ export function invoiceLines(order) {
 }
 
 /**
- * Black footer band: all details as little blocks with space between them,
- * centred. The mail app wraps whole blocks, so no line ends in a loose dot.
+ * Black footer band, kept short for phones: the site name and the address.
+ * The legal details (Rocking Roses, KvK, VAT) are on the PDF invoice itself.
  */
 function footer(studio) {
-  const seg = (t) => `<span style="display:inline-block;white-space:nowrap;margin:0 9px">${t}</span>`;
-  const link = (href, t) => `<a href="${href}" style="color:#ffffff;text-decoration:none">${t}</a>`;
-  const parts = [
-    seg(link(`${SITE}/`, "studiodsgnn.com")),
-    seg(link(`mailto:${esc(studio.email)}`, esc(studio.email))),
-    seg(esc(`${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`)),
-    studio.legalName ? seg(`${esc(studio.name)} is part of ${esc(studio.legalName)}`) : "",
-    studio.kvk ? seg(`KvK ${esc(studio.kvk)}`) : "",
-    studio.btw ? seg(`VAT ${esc(studio.btw)}`) : "",
-  ].filter(Boolean);
-  return `<div style="font:400 12px/1.9 'Inter Tight',Helvetica,Arial,sans-serif;color:#bbbbbb;text-align:center">${parts.join(" ")}</div>`;
+  return (
+    `<a href="${SITE}/" style="display:inline-block;font:600 11px/1 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffffff;text-decoration:none">studiodsgnn.com</a>` +
+    `<div style="margin-top:10px;font:400 12px/1.6 'Inter Tight',Helvetica,Arial,sans-serif;color:#999999;text-align:center">${esc(studio.street)}, ${esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim())}</div>`
+  );
 }
 
 export function renderInvoice({ order, studio, number, test }) {
@@ -144,7 +137,7 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 28px;font:
     "font-size:14px;color:#555555",
   )}
 </td></tr>
-<tr><td align="center" style="padding:28px 24px;background:#111111;text-align:center">
+<tr><td align="center" style="padding:30px 24px;background:#111111;text-align:center">
   ${footer(studio)}
 </td></tr>
 </table></td></tr></table></body></html>`;

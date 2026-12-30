@@ -101,11 +101,9 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
     )}</td>
     <td valign="top" width="50%" style="padding:0 0 20px 12px">${label("From")}${p(
       [
-        `${esc(studio.legalName ?? studio.name)}${studio.legalName ? ` <span style="color:#555555">(${esc(studio.name)})</span>` : ""}`,
+        esc(studio.name),
         esc(studio.street),
         esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim()),
-        studio.kvk ? `KvK ${esc(studio.kvk)}` : "",
-        studio.btw ? `VAT ${esc(studio.btw)}` : "",
       ]
         .filter(Boolean)
         .join("<br>"),
@@ -128,7 +126,11 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
 </td></tr>
 <tr><td style="padding:24px 32px 32px;background:#111111">
   ${p(
-    `<a href="${SITE}/" style="color:#ffffff;text-decoration:none;font-weight:600">studiodsgnn.com</a> &nbsp;·&nbsp; ${esc(studio.email)}<br>${esc(studio.street)}, ${esc(studio.postalCode)} ${esc(studio.city)}`,
+    `<a href="${SITE}/" style="color:#ffffff;text-decoration:none;font-weight:600">studiodsgnn.com</a> &nbsp;·&nbsp; ${esc(studio.email)}<br>${esc(studio.street)}, ${esc(studio.postalCode)} ${esc(studio.city)}<br>${esc(
+      [studio.legalName ? `${studio.name} is part of ${studio.legalName}` : "", studio.kvk ? `KvK ${studio.kvk}` : "", studio.btw ? `VAT ${studio.btw}` : ""]
+        .filter(Boolean)
+        .join(" · "),
+    )}`,
     "font-size:13px;color:#cccccc",
   )}
 </td></tr>
@@ -141,8 +143,7 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
     `Invoice ${number} — ${date(paid)}`,
     "",
     `Billed to: ${[order.name, order.address, order.email].filter(Boolean).join(", ")}`,
-    `From: ${studio.legalName ?? studio.name} (${studio.name}), ${studio.street}, ${studio.postalCode} ${studio.city}` +
-      `${studio.kvk ? `, KvK ${studio.kvk}` : ""}${studio.btw ? `, VAT ${studio.btw}` : ""}`,
+    `From: ${studio.name}, ${studio.street}, ${studio.postalCode} ${studio.city}`,
     "",
     ...lines.map((l) => `${l.label}: ${eur(l.amount)}`),
     `Subtotal excl. VAT: ${eur(excl)}`,
@@ -150,6 +151,9 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
     `Total paid: ${eur(order.amount)}`,
     "",
     `Questions? ${studio.email} — ${SITE}`,
+    [studio.legalName ? `${studio.name} is part of ${studio.legalName}` : "", studio.kvk ? `KvK ${studio.kvk}` : "", studio.btw ? `VAT ${studio.btw}` : ""]
+      .filter(Boolean)
+      .join(" · "),
   ].join("\n");
 
   return { html, text, subject: `${test ? "[TEST] " : ""}Your invoice ${number} — Studio DSGNN` };

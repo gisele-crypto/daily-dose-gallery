@@ -14,6 +14,16 @@ const date = (iso) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
 
 const BLACK = "#111111";
+
+/** "Studio DSGNN is part of Rocking Roses · KvK … · VAT …" for the footer. */
+export const legal = (studio) =>
+  [
+    studio.legalName ? `${studio.name} is part of ${studio.legalName}` : "",
+    studio.kvk ? `KvK ${studio.kvk}` : "",
+    studio.btw ? `VAT ${studio.btw}` : "",
+  ]
+    .filter(Boolean)
+    .join("   ·   ");
 const MUTED = "#555555";
 const LINE = "#d9d5ce";
 
@@ -69,12 +79,9 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   body([order.name, order.address, order.email, order.phone].filter(Boolean).join("\n"), L, y + 14, { width: mid - L - 20 });
   body(
     [
-      studio.legalName ? `${studio.legalName} (${studio.name})` : studio.name,
+      studio.name,
       studio.street,
       `${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim(),
-      studio.country,
-      studio.kvk ? `KvK ${studio.kvk}` : "",
-      studio.btw ? `VAT ${studio.btw}` : "",
     ]
       .filter(Boolean)
       .join("\n"),
@@ -84,7 +91,7 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   );
 
   // Lines.
-  y = 350;
+  y = 290;
   label("Description", L, y);
   label("Amount", mid, y, { width: R - mid, align: "right" });
   y += 18;
@@ -110,10 +117,11 @@ export function renderInvoicePdf({ order, studio, number, test }) {
   doc.font("display").fontSize(16).fillColor(BLACK).text("THANK YOU FOR YOUR PURCHASE", L, y + 60);
 
   // Footer: black band like the website.
-  doc.rect(0, H - 70, W, 70).fill(BLACK);
-  doc.font("semi").fontSize(8.5).fillColor("#ffffff").text("studiodsgnn.com", L, H - 44, { continued: true, link: `${SITE}/` })
+  doc.rect(0, H - 84, W, 84).fill(BLACK);
+  doc.font("semi").fontSize(8.5).fillColor("#ffffff").text("studiodsgnn.com", L, H - 56, { continued: true, link: `${SITE}/` })
     .font("text").fillColor("#cccccc")
     .text(`   ·   ${studio.email ?? ""}   ·   ${studio.street ?? ""}, ${studio.postalCode ?? ""} ${studio.city ?? ""}`, { link: null });
+  doc.font("text").fontSize(8.5).fillColor("#cccccc").text(legal(studio), L, H - 40);
 
   doc.end();
   return new Promise((resolve, reject) => {

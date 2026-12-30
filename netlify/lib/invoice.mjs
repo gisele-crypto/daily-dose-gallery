@@ -62,8 +62,8 @@ export function invoiceLines(order) {
  */
 function footer(studio) {
   return (
-    `<a href="${SITE}/" style="display:inline-block;font:600 11px/1 'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffffff;text-decoration:none">studiodsgnn.com</a>` +
-    `<div style="margin-top:10px;font:400 12px/1.6 'Inter Tight',Helvetica,Arial,sans-serif;color:#999999;text-align:center">${esc(studio.street)}, ${esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim())}</div>`
+    `<a href="${SITE}/" style="display:inline-block;font:400 12px/1.6 'Inter Tight',Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">studiodsgnn.com</a>` +
+    `<div style="margin-top:4px;font:400 12px/1.6 'Inter Tight',Helvetica,Arial,sans-serif;color:#999999;text-align:center">${esc(studio.street)}, ${esc(`${studio.postalCode ?? ""} ${studio.city ?? ""}`.trim())}</div>`
   );
 }
 

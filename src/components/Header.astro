@@ -40,9 +40,9 @@ const path = Astro.url.pathname;
             </li>
           ))
         }
-        <li><a class="btn book" href="/studio/#services">Book the studio</a></li>
       </ul>
     </nav>
+    <a class="btn book" href="/studio/#services">Book the studio</a>
   </div>
 </header>
 
@@ -52,15 +52,15 @@ const path = Astro.url.pathname;
   }
   .inner {
     display: flex;
-    flex-wrap: wrap;
-    gap: 16px 40px;
+    gap: 16px 28px;
     align-items: center;
-    justify-content: space-between;
     padding-top: 18px;
     padding-bottom: 18px;
   }
   .logo {
     display: block;
+    flex-shrink: 0;
+    margin-right: auto;
   }
   .logo :global(img) {
     display: block;
@@ -69,7 +69,6 @@ const path = Astro.url.pathname;
   }
   ul {
     display: flex;
-    flex-wrap: wrap;
     gap: 4px 28px;
     align-items: center;
     margin: 0;
@@ -90,16 +89,49 @@ const path = Astro.url.pathname;
   .book {
     min-height: 44px;
     font-size: 14px;
+    white-space: nowrap;
   }
-  @media (max-width: 640px) {
-    .logo :global(img) {
-      height: 38px;
+  /* Phones and small tablets: logo and button on one line, the menu in one row below. */
+  @media (max-width: 900px) {
+    .inner {
+      flex-wrap: wrap;
+      padding-top: 14px;
+      padding-bottom: 6px;
+      row-gap: 6px;
     }
-    ul {
-      gap: 0 18px;
+    .logo :global(img) {
+      height: 36px;
     }
     .book {
-      margin-top: 6px;
+      min-height: 40px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    nav {
+      order: 3;
+      width: 100%;
+    }
+    ul {
+      justify-content: space-between;
+      gap: 0 8px;
+    }
+    .k {
+      font-size: 12px;
+    }
+  }
+  @media (min-width: 641px) and (max-width: 900px) {
+    ul {
+      justify-content: flex-start;
+      gap: 0 36px;
+    }
+  }
+  @media (max-width: 360px) {
+    .k {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+    }
+    .book {
+      padding: 0 12px;
     }
   }
 </style>

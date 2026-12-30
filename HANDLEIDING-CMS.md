@@ -66,3 +66,12 @@ Rechtsboven bij een document zit een **klokje (geschiedenis)**. Daar kun je een 
 ## Hulp nodig?
 
 Maak een schermafbeelding en vraag het in Claude Code. Zie ook docs/MOLLIE.md voor het instellen van de betalingen.
+
+## Automatisch vertalen naar het Engels
+
+Schrijf gewoon in het Nederlands. Klik daarna onderaan op het pijltje naast **Publiceren** en kies **Vertaal naar Engels**. Alle teksten van dat document (beschrijving, kleur, materiaal, details, fotobeschrijvingen, koppen en teksten van pagina's) worden Engels. Namen, merken, maten, adressen en prijzen blijven zoals ze zijn. Tekst die al Engels is, blijft Engels.
+
+Lees de vertaling even na en klik dan op **Publiceren**.
+
+Dit werkt met DeepL. De sleutel staat in Netlify als `DEEPL_API_KEY`. Het gratis pakket geeft eenmalig 1 miljoen tekens: genoeg voor honderden producten.
+

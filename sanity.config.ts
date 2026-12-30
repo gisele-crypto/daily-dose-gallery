@@ -3,6 +3,7 @@ import { defineConfig, type LayoutProps } from "sanity";
 import { structureTool } from "sanity/structure";
 import { nlNLLocale } from "@sanity/locale-nl-nl";
 import { schemaTypes, singletons } from "./studio/schemas";
+import { translateAction } from "./studio/actions/translate";
 
 const singletonTypes = new Set(singletons.map((s) => s.type));
 
@@ -25,6 +26,9 @@ export default defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? "missing-project-id",
   dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
   studio: { components: { layout: Layout } },
+  // Keep the login token in the browser, so the translate button can show the
+  // website that the person is logged in to the CMS.
+  auth: { loginMethod: "token" },
   plugins: [
     nlNLLocale(),
     structureTool({
@@ -67,11 +71,13 @@ export default defineConfig({
       templates.filter((t) => !singletonTypes.has(t.schemaType) && t.schemaType !== "order"),
   },
   document: {
-    actions: (actions, { schemaType }) =>
-      singletonTypes.has(schemaType)
+    actions: (actions, { schemaType }) => {
+      if (schemaType === "order") return actions.filter((a) => a.action !== "duplicate");
+      const list = singletonTypes.has(schemaType)
         ? actions.filter((a) => !["duplicate", "delete", "unpublish"].includes(a.action ?? ""))
-        : schemaType === "order"
-          ? actions.filter((a) => a.action !== "duplicate")
-          : actions,
+        : actions;
+      // "Vertaal naar Engels" right after Publish.
+      return [list[0], translateAction, ...list.slice(1)].filter(Boolean);
+    },
   },
 });

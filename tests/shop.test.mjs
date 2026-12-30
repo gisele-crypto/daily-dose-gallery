@@ -195,3 +195,43 @@ test("order status returns only the status", async () => {
   const bad = await orderStatusFn(new Request("https://www.studiodsgnn.com/api/order-status?id=x"));
   assert.equal(bad.status, 404);
 });
+
+// ---- /api/translate ----
+import translate from "../netlify/functions/translate.mjs";
+
+function translateReq(body, token = "member-token-123456789012345") {
+  return new Request("https://www.studiodsgnn.com/api/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+}
+
+test("translate: only CMS members, texts go to DeepL free", async () => {
+  process.env.DEEPL_API_KEY = "abc:fx";
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    const u = new URL(url);
+    calls.push(u.hostname);
+    if (u.hostname === "api.sanity.io")
+      return new Response("{}", { status: init.headers.Authorization === "Bearer member-token-123456789012345" ? 200 : 401 });
+    if (u.hostname === "api-free.deepl.com") {
+      const b = JSON.parse(init.body);
+      assert.equal(b.target_lang, "EN-GB");
+      return new Response(JSON.stringify({ translations: b.text.map((t) => ({ text: `EN:${t}` })) }));
+    }
+    return realFetch(url, init);
+  };
+  try {
+    const ok = await translate(translateReq({ texts: ["Mooie vaas", '<x i="0">Hallo</x>'] }));
+    assert.equal(ok.status, 200);
+    assert.deepEqual((await ok.json()).texts, ["EN:Mooie vaas", 'EN:<x i="0">Hallo</x>']);
+    const denied = await translate(translateReq({ texts: ["x"] }, "someone-else-token-1234567890"));
+    assert.equal(denied.status, 401);
+    assert.ok(!calls.slice(2).includes("api-free.deepl.com"));
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.DEEPL_API_KEY;
+  }
+});

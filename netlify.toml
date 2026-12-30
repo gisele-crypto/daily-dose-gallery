@@ -7,6 +7,8 @@
 
 [functions]
   directory = "netlify/functions"
+  # pdfkit reads its own data files at run time, so it is not bundled.
+  external_node_modules = ["pdfkit"]
 
 # Sanity Studio (the CMS) is a single-page app at /cms.
 [[redirects]]

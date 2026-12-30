@@ -83,7 +83,7 @@ ${test ? `<tr><td style="background:#111111;color:#ffffff;padding:8px 32px;font:
 </td></tr>
 <tr><td style="padding:36px 32px 8px">
   <h1 style="margin:0 0 18px;font:800 34px/1.05 'Archivo','Arial Black',Arial,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#111111">Thank you${first ? `, ${esc(first)}` : ""}</h1>
-  ${p(`Your payment has been received. Below is your invoice for <strong>${esc(order.itemTitle)}</strong>.`)}
+  ${p(`Your payment has been received. Your invoice for <strong>${esc(order.itemTitle)}</strong> is below and attached as a PDF.`)}
   ${p(
     pickup
       ? `Your piece is ready for pick-up at our studio in Blaricum. We will contact you to arrange a moment.`
@@ -175,6 +175,8 @@ export async function sendInvoice(orderId, { test = false } = {}) {
     secure: port === 465,
     auth: { user: from, pass: env("SMTP_PASSWORD") },
   });
+  const { renderInvoicePdf } = await import("./invoice-pdf.mjs");
+  const pdf = await renderInvoicePdf({ order, studio, number, test });
   await transport.sendMail({
     from: { name: "Studio DSGNN", address: from },
     to: order.email,
@@ -183,6 +185,7 @@ export async function sendInvoice(orderId, { test = false } = {}) {
     subject,
     text,
     html,
+    attachments: [{ filename: `Invoice ${number} Studio DSGNN.pdf`, content: pdf, contentType: "application/pdf" }],
   });
   await sanityMutate([{ patch: { id: `orders.${orderId}`, set: { mailedAt: new Date().toISOString() } } }]);
   return true;

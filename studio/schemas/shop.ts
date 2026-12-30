@@ -55,7 +55,7 @@ export const product = defineType({
       name: "cutout",
       title: "Vrijstaande foto's",
       description:
-        "Aan: de foto's staan heel in beeld op de vaste achtergrondkleur (te kiezen bij Instellingen). Uit: de foto vult het hele vlak.",
+        "Aan: de foto's staan heel in beeld op de vaste achtergrondkleur (te kiezen bij Studiogegevens). Uit: de foto vult het hele vlak.",
       type: "boolean",
       initialValue: true,
     }),

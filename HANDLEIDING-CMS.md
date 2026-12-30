@@ -31,7 +31,7 @@ Na een online betaling wordt het werk **vanzelf Verkocht**. Verkoop je een werk 
 
 1. **Designproducten** → potlood-icoon.
 2. **Naam**, **Webadres** (Generate), eventueel **Ontwerper/merk**, **Foto's** (met korte Engelse beschrijving), **Beschrijving**, **Afmetingen**, **Kleur** en **Materiaal** (elk optioneel; ze staan als nette lijst op de productpagina) en eventueel **Overige details**.
-   - **Vrijstaande foto's** (aan/uit): aan = de foto staat heel in beeld op één vaste achtergrondkleur, zodat alle producten er gelijk uitzien. Die kleur kies je één keer bij **Instellingen → Achtergrond van productfoto's** en geldt dan overal. Upload hiervoor het liefst foto's zonder achtergrond (PNG). Op een iPhone: houd je vinger op het voorwerp in de foto → **Kopieer** of **Deel**; of gebruik remove.bg.
+   - **Vrijstaande foto's** (aan/uit): aan = de foto staat heel in beeld op één vaste achtergrondkleur, zodat alle producten er gelijk uitzien. Die kleur kies je één keer bij **Studiogegevens → Achtergrond van productfoto's** en geldt dan overal. Upload hiervoor het liefst foto's zonder achtergrond (PNG). Op een iPhone: houd je vinger op het voorwerp in de foto → **Kopieer** of **Deel**; of gebruik remove.bg.
 3. **Prijs**, **Aantal op voorraad** (hoeveel je er hebt) en eventueel **Bezorgkosten**.
 4. **Tonen op de homepage** (maximaal 4). **Publish**.
 
